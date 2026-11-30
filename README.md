@@ -35,10 +35,12 @@ back to `-accel tcg,thread=multi -cpu max` otherwise. `-smp` defaults to
 `nproc`. To try the exact feature set of an Ivy Bridge laptop, use
 `make run CPU=IvyBridge` (SSSE3 + AVX1, no AVX2/FMA).
 
-> **KVM on the i5-3210M:** the CPU supports VT-x, but `vmx` is currently
-> missing from `/proc/cpuinfo`, so it is disabled in firmware. Enable "Intel
-> Virtualization Technology" in the BIOS, then `sudo modprobe kvm_intel`.
-> The Makefile picks KVM up automatically.
+> **KVM:** if `/dev/kvm` is missing, check `grep -c vmx /proc/cpuinfo`. If it
+> prints 0, VT-x is off in firmware: enable "Intel Virtualization Technology"
+> in the BIOS, then `sudo modprobe kvm_intel`. On laptops without a CMOS cell,
+> a fully drained battery resets the BIOS to defaults and turns VT-x off again.
+> On the i5-3210M (2C/4T, KVM) the tiny model runs at ~1800–2000 tok/s and the
+> 2B model at ~10–12 tok/s.
 
 ### Terminal commands
 
