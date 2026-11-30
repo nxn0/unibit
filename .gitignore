@@ -1,7 +1,6 @@
 # build output
 build/
 unikraft_app/build/
-legacy_unikraft/build/
 *.o
 *.d
 

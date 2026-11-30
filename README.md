@@ -184,5 +184,3 @@ make run-nographic
 It expects the Unikraft tree at `../../unikraft` (`UK_ROOT=...` to override).
 Its UI is plain ASCII, because Unikraft's VGA console has no ANSI/UTF-8 support.
 Commands: `/clear /stats /temp f /seed n /halt`.
-
-`legacy_unikraft/` holds the previous Unikraft-based attempt, kept for reference.
