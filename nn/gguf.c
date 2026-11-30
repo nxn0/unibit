@@ -44,7 +44,9 @@ static void rd_skip(rd_t *r, uint64_t n)
 
 static const uint32_t k_scalar_size[13] = { 1, 1, 2, 2, 4, 4, 4, 1, 0, 0, 8, 8, 8 };
 
-static void rd_skip_value(rd_t *r, uint32_t type)
+/* depth: nested arrays recurse, and each level costs only 12 bytes of file,
+ * so a malformed GGUF could otherwise exhaust the kernel stack */
+static void rd_skip_value(rd_t *r, uint32_t type, int depth)
 {
     if (type == GGUF_T_STR) {
         uint64_t n = rd_u64(r);
@@ -52,15 +54,21 @@ static void rd_skip_value(rd_t *r, uint32_t type)
     } else if (type == GGUF_T_ARR) {
         uint32_t et = rd_u32(r);
         uint64_t n = rd_u64(r);
-        if (et == GGUF_T_STR || et == GGUF_T_ARR) {
+        if (depth >= 4) {
+            r->err = 1;
+        } else if (et == GGUF_T_STR || et == GGUF_T_ARR) {
             for (uint64_t i = 0; i < n && !r->err; i++)
-                rd_skip_value(r, et);
-        } else if (et < 13) {
-            rd_skip(r, n * k_scalar_size[et]);
+                rd_skip_value(r, et, depth + 1);
+        } else if (et < 13 && k_scalar_size[et]) {
+            /* n * size can wrap: compare against what is left instead */
+            if (n > (uint64_t)(r->end - r->p) / k_scalar_size[et])
+                r->err = 1;
+            else
+                rd_skip(r, n * k_scalar_size[et]);
         } else {
             r->err = 1;
         }
-    } else if (type < 13) {
+    } else if (type < 13 && k_scalar_size[type]) {
         rd_skip(r, k_scalar_size[type]);
     } else {
         r->err = 1;
@@ -102,7 +110,7 @@ int gguf_open(gguf_t *g, const uint8_t *data, size_t size)
             kv->arr = r.p;
             r.p = save;
         }
-        rd_skip_value(&r, kv->type);
+        rd_skip_value(&r, kv->type, 0);
     }
     if (r.err)
         return -4;

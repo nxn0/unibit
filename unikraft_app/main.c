@@ -114,7 +114,13 @@ static void detect_simd(void)
 /* ------------------------------------------------------------- input */
 static int g_last_cr;
 
-static int getc_nb(void)
+/* type-ahead: keys typed during generation are drained by interrupted();
+ * keep them for the next readline() instead of dropping them */
+#define TYPEAHEAD 256
+static unsigned char g_ta[TYPEAHEAD];
+static unsigned g_ta_head, g_ta_tail;
+
+static int getc_raw(void)
 {
     char ch;
     if (uk_console_in(&ch, 1) == 1) {
@@ -131,6 +137,13 @@ static int getc_nb(void)
         return c == 0x7F ? '\b' : c;
     }
     return kbd_getc();
+}
+
+static int getc_nb(void)
+{
+    if (g_ta_head != g_ta_tail)
+        return g_ta[g_ta_tail++ % TYPEAHEAD];
+    return getc_raw();
 }
 
 static int readline(char *buf, int max)
@@ -172,9 +185,14 @@ static int readline(char *buf, int max)
 static int interrupted(void)
 {
     int c;
-    while ((c = getc_nb()) >= 0)
-        if (c == 0x03)
+    while ((c = getc_raw()) >= 0) {
+        if (c == 0x03) {
+            g_ta_head = g_ta_tail = 0;  /* Ctrl-C discards what was typed ahead */
             return 1;
+        }
+        if (g_ta_head - g_ta_tail < TYPEAHEAD)
+            g_ta[g_ta_head++ % TYPEAHEAD] = (unsigned char)c;
+    }
     return 0;
 }
 

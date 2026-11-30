@@ -23,6 +23,12 @@ static int g_esc_state;     /* swallow ANSI escape sequences from serial input *
 static int g_pending_irq;   /* Ctrl-C seen while polling */
 static int g_last_cr;
 
+/* type-ahead: keys typed while the model is generating are drained by the
+ * Ctrl-C poll; keep them here so the next con_readline() sees them */
+#define TYPEAHEAD 256
+static uint8_t g_ta[TYPEAHEAD];
+static unsigned g_ta_head, g_ta_tail;   /* free-running; head - tail = count */
+
 void con_init(void)
 {
     serial_init();
@@ -84,7 +90,7 @@ int kprintf(const char *fmt, ...)
     return r;
 }
 
-int con_getc_nonblock(void)
+static int getc_raw(void)
 {
     int c = serial_getc();
     if (c >= 0) {
@@ -118,12 +124,24 @@ int con_getc_nonblock(void)
     return kbd_getc();
 }
 
+int con_getc_nonblock(void)
+{
+    if (g_ta_head != g_ta_tail)
+        return g_ta[g_ta_tail++ % TYPEAHEAD];
+    return getc_raw();
+}
+
 int con_interrupt_pending(void)
 {
     int c;
-    while ((c = con_getc_nonblock()) >= 0)
-        if (c == 0x03)
+    while ((c = getc_raw()) >= 0) {
+        if (c == 0x03) {
             g_pending_irq = 1;
+            g_ta_head = g_ta_tail = 0;  /* Ctrl-C discards what was typed ahead */
+        } else if (g_ta_head - g_ta_tail < TYPEAHEAD) {
+            g_ta[g_ta_head++ % TYPEAHEAD] = (uint8_t)c;
+        }
+    }
     /* a lone ESC from the serial side is swallowed by the parser above */
     int r = g_pending_irq;
     g_pending_irq = 0;

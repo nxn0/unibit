@@ -20,7 +20,6 @@ static int g_nresv;
 
 static int g_cur;           /* current range index */
 static uint64_t g_off;      /* current address inside g_free[g_cur] */
-static uint64_t g_used;
 
 void mem_add_free(uint64_t base, uint64_t len)
 {
@@ -67,7 +66,8 @@ void mem_finalize(uint64_t mapped_limit)
             for (int p = 0; p < np; p++) {
                 range_t pc = pieces[p];
                 if (rv.end <= pc.base || rv.base >= pc.end) {
-                    tmp[nnp++] = pc;
+                    if (nnp < MEM_MAX_RANGES)
+                        tmp[nnp++] = pc;
                     continue;
                 }
                 if (rv.base > pc.base && nnp < MEM_MAX_RANGES)
@@ -93,7 +93,6 @@ void mem_finalize(uint64_t mapped_limit)
     g_nfree = nout;
     g_cur = 0;
     g_off = nout ? g_free[0].base : 0;
-    g_used = 0;
 }
 
 static void *bump_take(size_t size, size_t align)
@@ -107,7 +106,6 @@ static void *bump_take(size_t size, size_t align)
         if (a + size <= g_free[r].end) {
             g_cur = r;
             g_off = a + size;
-            g_used += size;
             return (void *)a;
         }
     }
