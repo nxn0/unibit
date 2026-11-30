@@ -1,0 +1,3 @@
+config APPUNIBIT
+	bool "UniBit BitNet b1.58 chat (Unikraft build)"
+	default y

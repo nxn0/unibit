@@ -1,0 +1,21 @@
+$(eval $(call addlib,appunibit))
+
+# Reuse the freestanding engine from the parent tree verbatim.
+UNIBIT_SRC := $(APPUNIBIT_BASE)/..
+
+APPUNIBIT_CFLAGS-y   += -std=gnu11 -O2 -DUNIBIT_HOSTED -Wno-unused-parameter
+APPUNIBIT_CINCLUDES-y += -I$(UNIBIT_SRC)
+APPUNIBIT_ASFLAGS-y  += -Wa,-I$(UNIBIT_MODEL_DIR)
+
+APPUNIBIT_SRCS-y += $(APPUNIBIT_BASE)/main.c
+APPUNIBIT_SRCS-y += $(APPUNIBIT_BASE)/model_blob.S
+APPUNIBIT_SRCS-y += $(UNIBIT_SRC)/nn/bitnet.c
+APPUNIBIT_SRCS-y += $(UNIBIT_SRC)/nn/tokenizer.c
+APPUNIBIT_SRCS-y += $(UNIBIT_SRC)/nn/gguf.c
+APPUNIBIT_SRCS-y += $(UNIBIT_SRC)/nn/ops.c
+APPUNIBIT_SRCS-y += $(UNIBIT_SRC)/kernel/kfmt.c
+APPUNIBIT_SRCS-y += $(UNIBIT_SRC)/drivers/keyboard.c
+APPUNIBIT_SRCS-y += $(UNIBIT_SRC)/arch/x86_64/simd.S
+
+# .incbin isn't seen by the dependency scanner: rebuild the blob when the model changes
+$(APPUNIBIT_BUILD)/model_blob.o: $(UNIBIT_MODEL_DIR)tiny.gguf

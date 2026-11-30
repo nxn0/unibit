@@ -1,0 +1,151 @@
+[train] step     0 loss 7.659 ema 7.659 lr 2.00e-05 gn 8.27 6s
+[train] step    20 loss 6.532 ema 7.456 lr 4.20e-04 gn 1.41 108s
+[train] step    40 loss 6.089 ema 7.010 lr 8.20e-04 gn 0.64 189s
+[train] step    60 loss 5.795 ema 6.763 lr 1.22e-03 gn 0.94 266s
+[train] step    80 loss 5.447 ema 6.359 lr 1.62e-03 gn 1.67 340s
+[train] step   100 loss 5.087 ema 6.016 lr 2.02e-03 gn 1.51 417s
+[train] step   120 loss 4.685 ema 5.646 lr 2.42e-03 gn 1.02 489s
+[train] step   140 loss 4.621 ema 5.317 lr 2.82e-03 gn 0.89 569s
+[train] step   160 loss 4.312 ema 5.022 lr 3.00e-03 gn 0.99 644s
+[train] step   180 loss 3.991 ema 4.746 lr 3.00e-03 gn 1.01 718s
+[train] ckpt step 200 val 3.815
+[sample] 'Once upon a time, there was a time, there was a time, there was a little girl named Tim. The cat was a big dog. The cat was sad and wanted to play with the park.'
+[train] step   200 loss 4.304 ema 4.561 lr 3.00e-03 gn 0.78 802s
+[train] step   220 loss 3.965 ema 4.389 lr 2.99e-03 gn 0.85 879s
+[train] step   240 loss 4.011 ema 4.255 lr 2.99e-03 gn 0.75 951s
+[train] step   260 loss 3.905 ema 4.132 lr 2.99e-03 gn 0.76 1037s
+[train] step   280 loss 3.941 ema 4.016 lr 2.98e-03 gn 0.85 1161s
+[train] step   300 loss 3.849 ema 3.922 lr 2.97e-03 gn 0.76 1288s
+[train] step   320 loss 3.913 ema 3.847 lr 2.97e-03 gn 0.90 1383s
+[train] step   340 loss 3.816 ema 3.789 lr 2.96e-03 gn 0.79 1459s
+[train] step   360 loss 3.698 ema 3.738 lr 2.95e-03 gn 0.81 1531s
+[train] step   380 loss 3.528 ema 3.669 lr 2.94e-03 gn 0.76 1606s
+[train] ckpt step 400 val 3.225
+[sample] 'Once upon a time, there was a little girl named Lily. She loved to play with her mom. She liked to play with her mom. She liked to play with her mom. She liked to play with her mom. She wanted to play with her mom. She wanted to play with her mom. She wanted to'
+[train] step   400 loss 3.498 ema 3.626 lr 2.93e-03 gn 0.75 1708s
+[train] step   420 loss 3.291 ema 3.578 lr 2.91e-03 gn 0.74 1790s
+[train] step   440 loss 3.438 ema 3.535 lr 2.90e-03 gn 0.69 1939s
+[train] step   460 loss 3.420 ema 3.475 lr 2.89e-03 gn 0.77 2082s
+[train] step   480 loss 3.385 ema 3.441 lr 2.87e-03 gn 0.68 2169s
+[train] step   500 loss 3.545 ema 3.392 lr 2.85e-03 gn 0.72 2241s
+[train] step   520 loss 3.512 ema 3.379 lr 2.84e-03 gn 0.70 2312s
+[train] step   540 loss 3.194 ema 3.346 lr 2.82e-03 gn 0.66 2382s
+[train] step   560 loss 3.243 ema 3.323 lr 2.80e-03 gn 0.66 2453s
+[train] step   580 loss 3.289 ema 3.291 lr 2.78e-03 gn 0.66 2522s
+[train] ckpt step 600 val 2.916
+[sample] 'Once upon a time, there was a little girl named Lily. She had a big, red ball. She was very excited to see what was. One day, she saw a big tree. It was a big, red ball. She was very excited to see what was inside. She was so excited that she was'
+[train] step   600 loss 3.192 ema 3.264 lr 2.76e-03 gn 0.68 2605s
+[train] step   620 loss 3.301 ema 3.240 lr 2.74e-03 gn 0.71 2674s
+[train] step   640 loss 3.247 ema 3.227 lr 2.72e-03 gn 0.65 2742s
+[train] step   660 loss 3.083 ema 3.213 lr 2.70e-03 gn 0.68 2811s
+[train] step   680 loss 3.094 ema 3.199 lr 2.68e-03 gn 0.67 2880s
+[train] step   700 loss 3.193 ema 3.184 lr 2.65e-03 gn 0.64 2948s
+[train] step   720 loss 3.127 ema 3.157 lr 2.63e-03 gn 0.61 3020s
+[train] step   740 loss 3.076 ema 3.129 lr 2.60e-03 gn 0.63 3089s
+[train] step   760 loss 3.105 ema 3.118 lr 2.58e-03 gn 0.68 3157s
+[train] step   780 loss 3.089 ema 3.103 lr 2.55e-03 gn 0.64 3227s
+[train] ckpt step 800 val 2.655
+[sample] "Once upon a time, there was a little boy named Tim. Tim loved to play with his toys. He would run and run, but he was too big and strong.\nOne day, Tim's mom came to the park. He saw a big tree with a big tree. The tree was very happy. Tim was"
+[train] step   800 loss 3.120 ema 3.089 lr 2.52e-03 gn 0.64 3309s
+[train] step   820 loss 3.026 ema 3.076 lr 2.49e-03 gn 0.65 3390s
+[train] step   840 loss 2.954 ema 3.050 lr 2.47e-03 gn 0.63 3462s
+[train] step   860 loss 2.901 ema 3.016 lr 2.44e-03 gn 0.64 3535s
+[train] step   880 loss 2.895 ema 2.994 lr 2.41e-03 gn 0.74 3609s
+[train] step   900 loss 2.913 ema 2.977 lr 2.38e-03 gn 0.61 3678s
+[train] step   920 loss 2.945 ema 2.960 lr 2.35e-03 gn 0.62 3746s
+[train] step   940 loss 2.864 ema 2.936 lr 2.31e-03 gn 0.66 3814s
+[train] step   960 loss 2.891 ema 2.924 lr 2.28e-03 gn 0.61 3930s
+[train] step   980 loss 2.901 ema 2.897 lr 2.25e-03 gn 0.63 4179s
+[train] ckpt step 1000 val 2.610
+[sample] 'Once upon a time, there was a little girl named Lucy. Lucy loved to play with her toys. One day, she found a big box in the park. She was very excited to play with her toys.\nLucy asked her mom, "Can I play with your toys?" Her mom said, "Yes, I'
+[train] step  1000 loss 2.928 ema 2.884 lr 2.22e-03 gn 0.69 4261s
+[train] step  1020 loss 3.063 ema 2.884 lr 2.19e-03 gn 0.61 4330s
+[train] step  1040 loss 2.968 ema 2.880 lr 2.15e-03 gn 0.66 4402s
+[train] step  1060 loss 2.923 ema 2.858 lr 2.12e-03 gn 0.61 4472s
+[train] step  1080 loss 2.937 ema 2.842 lr 2.08e-03 gn 0.64 4540s
+[train] step  1100 loss 2.785 ema 2.822 lr 2.05e-03 gn 0.61 4611s
+[train] step  1120 loss 2.894 ema 2.832 lr 2.02e-03 gn 0.63 4680s
+[train] step  1140 loss 2.815 ema 2.813 lr 1.98e-03 gn 0.64 4766s
+[train] step  1160 loss 2.838 ema 2.813 lr 1.95e-03 gn 0.68 4839s
+[train] step  1180 loss 2.863 ema 2.803 lr 1.91e-03 gn 0.62 4907s
+[train] ckpt step 1200 val 2.478
+[sample] 'Once upon a time, there was a little girl named Lily. She loved to play with her toys and make things. One day, she saw a big, red ball. It was a big, red ball. It was a big, red ball. Lily wanted to play with it.\nLily asked her friend, a'
+[train] step  1200 loss 2.637 ema 2.790 lr 1.87e-03 gn 0.61 4998s
+[train] step  1220 loss 2.720 ema 2.771 lr 1.84e-03 gn 0.62 5083s
+[train] step  1240 loss 2.688 ema 2.761 lr 1.80e-03 gn 0.63 5177s
+[train] step  1260 loss 2.661 ema 2.743 lr 1.77e-03 gn 0.63 5249s
+[train] step  1280 loss 2.732 ema 2.745 lr 1.73e-03 gn 0.67 5320s
+[train] step  1300 loss 2.654 ema 2.738 lr 1.70e-03 gn 0.63 5390s
+[train] step  1320 loss 2.589 ema 2.736 lr 1.66e-03 gn 0.60 5465s
+[train] step  1340 loss 2.558 ema 2.721 lr 1.62e-03 gn 0.60 5556s
+[train] step  1360 loss 2.788 ema 2.700 lr 1.59e-03 gn 0.63 5652s
+[train] step  1380 loss 2.592 ema 2.691 lr 1.55e-03 gn 0.63 5753s
+[train] ckpt step 1400 val 2.401
+[sample] 'Once upon a time, there was a little girl named Lily. She had a big, red ball. She loved to play with her ball. One day, she found a big box in the park. She thought it was fun to play with it.\nLily wanted to play with the ball. She saw a big,'
+[train] step  1400 loss 2.659 ema 2.676 lr 1.51e-03 gn 0.66 5843s
+[train] step  1420 loss 2.623 ema 2.684 lr 1.48e-03 gn 0.60 5952s
+[train] step  1440 loss 2.643 ema 2.672 lr 1.44e-03 gn 0.62 6070s
+[train] step  1460 loss 2.721 ema 2.650 lr 1.41e-03 gn 0.60 6203s
+[train] step  1480 loss 2.688 ema 2.632 lr 1.37e-03 gn 0.65 6316s
+[train] step  1500 loss 2.601 ema 2.619 lr 1.34e-03 gn 0.65 6488s
+[train] step  1520 loss 2.610 ema 2.609 lr 1.30e-03 gn 0.60 6618s
+[train] step  1540 loss 2.719 ema 2.605 lr 1.27e-03 gn 0.62 6691s
+[train] step  1560 loss 2.617 ema 2.588 lr 1.23e-03 gn 0.63 6838s
+[train] step  1580 loss 2.550 ema 2.569 lr 1.20e-03 gn 0.75 6997s
+[train] ckpt step 1600 val 2.280
+[sample] 'Once upon a time, there was a little girl named Lily. She had a big, red ball. She loved to play with her ball all day long. One day, she saw a big, red ball in the park. She wanted to play with it, but she was very happy.\nLily asked her mom,'
+[train] step  1600 loss 2.432 ema 2.569 lr 1.16e-03 gn 0.62 7111s
+[train] step  1620 loss 2.607 ema 2.585 lr 1.13e-03 gn 0.64 7182s
+[train] step  1640 loss 2.432 ema 2.560 lr 1.10e-03 gn 0.62 7251s
+[train] step  1660 loss 2.509 ema 2.551 lr 1.07e-03 gn 0.63 7319s
+[train] step  1680 loss 2.331 ema 2.554 lr 1.03e-03 gn 0.60 7388s
+[train] step  1700 loss 2.466 ema 2.561 lr 1.00e-03 gn 0.62 7457s
+[train] step  1720 loss 2.453 ema 2.548 lr 9.70e-04 gn 0.61 7527s
+[train] step  1740 loss 2.559 ema 2.551 lr 9.39e-04 gn 0.63 7596s
+[train] step  1760 loss 2.476 ema 2.543 lr 9.08e-04 gn 0.62 7664s
+[train] step  1780 loss 2.437 ema 2.521 lr 8.79e-04 gn 0.66 7735s
+[train] ckpt step 1800 val 2.255
+[sample] 'Once upon a time, there was a little girl named Lily. She loved to play with her toys. One day, she found a big box in the kitchen. She was very happy.\nLily wanted to see the box. She asked her mom, "Can I play with you?" Her mom said, "Yes,'
+[train] step  1800 loss 2.782 ema 2.521 lr 8.49e-04 gn 0.65 7814s
+[train] step  1820 loss 2.479 ema 2.509 lr 8.20e-04 gn 0.62 7883s
+[train] step  1840 loss 2.453 ema 2.494 lr 7.92e-04 gn 0.64 7951s
+[train] step  1860 loss 2.410 ema 2.479 lr 7.65e-04 gn 0.63 8019s
+[train] step  1880 loss 2.474 ema 2.463 lr 7.38e-04 gn 0.64 8087s
+[train] step  1900 loss 2.431 ema 2.469 lr 7.11e-04 gn 0.61 8156s
+[train] step  1920 loss 2.305 ema 2.478 lr 6.86e-04 gn 0.60 8224s
+[train] step  1940 loss 2.405 ema 2.466 lr 6.61e-04 gn 0.60 8292s
+[train] step  1960 loss 2.340 ema 2.446 lr 6.37e-04 gn 0.61 8360s
+[train] step  1980 loss 2.340 ema 2.452 lr 6.13e-04 gn 0.65 8428s
+[train] ckpt step 2000 val 2.198
+[sample] 'Once upon a time, there was a little girl named Lily. She loved to play with her toys. One day, she saw a big box in the park. She wanted to play with it.\nLily went to the box and saw a big box. She wanted to see what was inside. She asked her mom,'
+[train] step  2000 loss 2.573 ema 2.449 lr 5.91e-04 gn 0.66 8508s
+[train] step  2020 loss 2.447 ema 2.447 lr 5.69e-04 gn 0.62 8575s
+[train] step  2040 loss 2.368 ema 2.432 lr 5.47e-04 gn 0.63 8644s
+[train] step  2060 loss 2.295 ema 2.415 lr 5.27e-04 gn 0.63 8714s
+[train] step  2080 loss 2.360 ema 2.413 lr 5.07e-04 gn 0.65 8782s
+[train] step  2100 loss 2.565 ema 2.434 lr 4.88e-04 gn 0.64 8848s
+[train] step  2120 loss 2.375 ema 2.414 lr 4.70e-04 gn 0.63 8917s
+[train] step  2140 loss 2.488 ema 2.428 lr 4.53e-04 gn 0.65 8985s
+[train] step  2160 loss 2.317 ema 2.425 lr 4.37e-04 gn 0.64 9053s
+[train] step  2180 loss 2.539 ema 2.411 lr 4.22e-04 gn 0.65 9120s
+[train] ckpt step 2200 val 2.160
+[sample] 'Once upon a time, there was a little girl named Lily. She had a big box of toys. She loved to play with her toys. One day, she saw a big box. She wanted to see what was inside the box.\nLily went to the box and saw a big box. She was very happy.'
+[train] step  2200 loss 2.281 ema 2.408 lr 4.07e-04 gn 0.62 9198s
+[train] step  2220 loss 2.198 ema 2.396 lr 3.93e-04 gn 0.62 9267s
+[train] step  2240 loss 2.498 ema 2.395 lr 3.81e-04 gn 0.65 9334s
+[train] step  2260 loss 2.313 ema 2.391 lr 3.69e-04 gn 0.64 9403s
+[train] step  2280 loss 2.353 ema 2.376 lr 3.58e-04 gn 0.65 9472s
+[train] step  2300 loss 2.468 ema 2.376 lr 3.48e-04 gn 0.67 9540s
+[train] step  2320 loss 2.613 ema 2.379 lr 3.39e-04 gn 0.71 9609s
+[train] step  2340 loss 2.389 ema 2.386 lr 3.31e-04 gn 0.63 9676s
+[train] step  2360 loss 2.226 ema 2.382 lr 3.24e-04 gn 0.67 9745s
+[train] step  2380 loss 2.394 ema 2.380 lr 3.17e-04 gn 0.66 9812s
+[train] ckpt step 2400 val 2.128
+[sample] 'Once upon a time, there was a little girl named Lily. She had a big, red ball. She loved to play with her ball. One day, Lily saw a big ball in the park. She wanted to play with it.\nLily went to the ball and said, "Hi, I am a ball.'
+[train] step  2400 loss 2.235 ema 2.371 lr 3.12e-04 gn 0.67 9891s
+[train] step  2420 loss 2.157 ema 2.358 lr 3.08e-04 gn 0.62 9960s
+[train] step  2440 loss 2.512 ema 2.355 lr 3.04e-04 gn 0.70 10028s
+[train] step  2460 loss 2.186 ema 2.368 lr 3.02e-04 gn 0.63 10096s
+[train] step  2480 loss 2.524 ema 2.365 lr 3.00e-04 gn 0.67 10165s
+[train] ckpt step 2500 val 2.125
+[sample] 'Once upon a time, there was a little girl named Lily. She loved to play with her toy car. One day, she saw a big box with a big box. She was very happy.\nLily wanted to play with the box. She asked her mom, "Can I play with you?" Her mom said,'

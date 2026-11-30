@@ -1,0 +1,23 @@
+# build output
+build/
+unikraft_app/build/
+legacy_unikraft/build/
+*.o
+*.d
+
+# generated Unikraft configs (defconfig is the source)
+.config
+.config.old
+
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# large / regenerable model data
+# 2B GGUF (make fetch-2b) and TinyStories text
+models/dl/
+# 66 MB training checkpoint
+models/tiny/ckpt.npz
+# tokenized corpus (scripts/bpe.py encode)
+models/tiny/ids.npy

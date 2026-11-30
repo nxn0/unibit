@@ -1,0 +1,3 @@
+config APPBITNET
+	bool "BitNet b1.58 Unikernel"
+	default y
