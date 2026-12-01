@@ -153,7 +153,7 @@ int main(int argc, char **argv)
     }
     const char *prompt = "Once upon a time";
     const char *tokenize = 0;
-    int n_gen = 64, chat = 0, selftest = 0, simd = -1, tcg = -1;
+    int n_gen = 64, ctx = 1024, chat = 0, selftest = 0, simd = -1, tcg = -1;
     float temp = 0.0f;
     for (int i = 2; i < argc; i++) {
         if (!strcmp(argv[i], "-p") && i + 1 < argc)
@@ -168,6 +168,10 @@ int main(int argc, char **argv)
             tcg = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--chat"))
             chat = 1;
+        else if (!strcmp(argv[i], "--rawchat"))
+            chat = 2;    /* prompt is the full transcript; literal <|eot_id|> -> EOT token */
+        else if (!strcmp(argv[i], "--ctx") && i + 1 < argc)
+            ctx = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--selftest"))
             selftest = 1;
         else if (!strcmp(argv[i], "--tokenize") && i + 1 < argc)
@@ -216,7 +220,7 @@ int main(int argc, char **argv)
     }
     static bitnet_t m;
     uint64_t t0 = kplat_cycles();
-    if (bitnet_load(&m, blob, (size_t)st.st_size, 1024))
+    if (bitnet_load(&m, blob, (size_t)st.st_size, ctx))
         return 1;
     bitnet_alloc_state(&m);
     printf("[host] loaded in %.2fs\n", kplat_seconds(kplat_cycles() - t0));
@@ -232,7 +236,20 @@ int main(int argc, char **argv)
     }
 
     int n = 0;
-    if (chat) {
+    if (chat == 2) {
+        if (m.tok.bos >= 0)
+            toks[n++] = m.tok.bos;
+        const char *p = prompt;
+        for (;;) {
+            const char *e = strstr(p, "<|eot_id|>");
+            size_t l = e ? (size_t)(e - p) : strlen(p);
+            n += tok_encode(&m.tok, p, l, toks + n, 8192 - 16 - n);
+            if (!e)
+                break;
+            toks[n++] = m.tok.eot;
+            p = e + 10;
+        }
+    } else if (chat) {
         /* BitNet-b1.58-2B-4T template: "Role: content<|eot_id|>... Assistant: " */
         if (m.tok.bos >= 0)
             toks[n++] = m.tok.bos;

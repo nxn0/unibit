@@ -28,16 +28,18 @@ def main():
     ap.add_argument("--cpu", default="max")
     ap.add_argument("--smp", default=str(os.cpu_count() or 1))
     ap.add_argument("--append", default="")
+    ap.add_argument("--nic", default="user,model=e1000", help="QEMU -nic value ('none' to disable)")
     ap.add_argument("--timeout", type=float, default=600)
     ap.add_argument("--raw", action="store_true", help="keep ANSI escapes")
+    ap.add_argument("--tcg", action="store_true", help="force TCG emulation even if KVM is usable")
     ap.add_argument("prompts", nargs="*")
     a = ap.parse_args()
 
-    accel = ["-accel", "kvm", "-cpu", "host"] if os.access("/dev/kvm", os.W_OK) else \
+    accel = ["-accel", "kvm", "-cpu", "host"] if os.access("/dev/kvm", os.W_OK) and not a.tcg else \
         ["-accel", "tcg,thread=multi,tb-size=512", "-cpu", a.cpu]
     cmd = ["qemu-system-x86_64", "-machine", "pc", *accel, "-smp", a.smp, "-m", a.mem, "-no-reboot",
            "-display", "none", "-serial", "stdio", "-monitor", "none",
-           "-device", "isa-debug-exit,iobase=0xf4,iosize=0x04"]
+           "-device", "isa-debug-exit,iobase=0xf4,iosize=0x04", "-nic", a.nic]
     if a.iso:
         cmd += ["-cdrom", a.iso]
     else:

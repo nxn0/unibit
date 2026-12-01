@@ -7,6 +7,9 @@
 #include "../arch/x86_64/cpu.h"
 #include "../arch/x86_64/smp.h"
 #include "../nn/ops.h"
+#include "../net/stack.h"
+#include "../net/netapi.h"
+#include "../net/crypto.h"
 
 extern char __kernel_start[], __kernel_end[];
 extern uint64_t boot_mapped_bytes, boot_huge_1g;
@@ -87,6 +90,28 @@ void kmain(uint32_t magic, uint32_t info)
     ok("");
     kprintf("SMP: %d CPU%s online (LAPIC INIT-SIPI-SIPI, parallel matvec)\n", ncpu,
             ncpu > 1 ? "s" : "");
+
+    int cfail = crypto_selftest();
+    int nrc = net_init();
+    char ips[16], gws[16];
+    ip_to_str(g_net.ip, ips);
+    ip_to_str(g_net.gw, gws);
+    if (g_net.up) {
+        ok("");
+        kprintf("network: %s, %s %s gw %s%s\n", g_net.nic_desc, g_net.dhcp ? "DHCP" : "static", ips,
+                gws, cfail ? "" : ", TLS 1.3 crypto self-test OK");
+    } else {
+        con_set_color(g_net.nic ? COL_WARN : COL_DIM);
+        kprintf("  - network: %s\n", g_net.nic ? "NIC found but no DHCP answer (ip=a.b.c.d/24 gw= dns=)"
+                                                : "no supported NIC, web tools disabled");
+        con_set_color(COL_TEXT);
+        (void)nrc;
+    }
+    if (cfail) {
+        con_set_color(COL_ERR);
+        kprintf("  crypto self-test FAILED (%d) - TLS disabled\n", cfail);
+        con_set_color(COL_TEXT);
+    }
 
     simd_level_t lvl = ops_init(g_cpu.sse2, g_cpu.ssse3, g_cpu.avx, g_cpu.avx2);
     /* QEMU TCG: emulator-tuned integer kernels (bit-identical); tcg=0|1 overrides */

@@ -140,14 +140,16 @@ float k_rand_f32(uint64_t *st)
 }
 
 /* ------------------------------------------------------------------- printf */
-static void fmt_str(k_putc_fn out, void *ctx, const char *s, int width, int left, int *cnt)
+static void fmt_str(k_putc_fn out, void *ctx, const char *s, int width, int left, int *cnt, int prec)
 {
-    int len = (int)strlen(s);
+    int len = 0;
+    while (s[len] && (prec < 0 || len < prec))
+        len++;
     if (!left)
         for (int i = len; i < width; i++, (*cnt)++)
             out(' ', ctx);
-    for (; *s; s++, (*cnt)++)
-        out(*s, ctx);
+    for (int i = 0; i < len; i++, (*cnt)++)
+        out(s[i], ctx);
     if (left)
         for (int i = len; i < width; i++, (*cnt)++)
             out(' ', ctx);
@@ -198,14 +200,7 @@ int k_vformat(k_putc_fn out, void *ctx, const char *fmt, va_list ap)
             const char *s = va_arg(ap, const char *);
             if (!s)
                 s = "(null)";
-            if (prec >= 0) {
-                int i = 0;
-                for (; i < prec && s[i] && i < (int)sizeof(buf) - 1; i++)
-                    buf[i] = s[i];
-                buf[i] = 0;
-                s = buf;
-            }
-            fmt_str(out, ctx, s, width, left, &cnt);
+            fmt_str(out, ctx, s, width, left, &cnt, prec);
         } else if (c == 'c') {
             out((char)va_arg(ap, int), ctx);
             cnt++;
@@ -243,7 +238,7 @@ int k_vformat(k_putc_fn out, void *ctx, const char *fmt, va_list ap)
             while (n)
                 buf[p++] = tmp[--n];
             buf[p] = 0;
-            fmt_str(out, ctx, buf, width, left, &cnt);
+            fmt_str(out, ctx, buf, width, left, &cnt, -1);
         } else if (c == 'f') {
             double v = va_arg(ap, double);
             if (prec < 0)
@@ -281,7 +276,7 @@ int k_vformat(k_putc_fn out, void *ctx, const char *fmt, va_list ap)
                 }
             }
             buf[p] = 0;
-            fmt_str(out, ctx, buf, width, left, &cnt);
+            fmt_str(out, ctx, buf, width, left, &cnt, -1);
         } else if (c == '%') {
             out('%', ctx);
             cnt++;

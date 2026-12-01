@@ -6,6 +6,19 @@ image written in C11 and x86_64 assembly. It runs the full BitNet forward pass
 (`bitnet.cpp` rewritten as dependency-free C) with hand-written
 AVX2 / SSSE3 / SSE2 integer kernels for the ternary I2_S matmuls, on every core.
 
+It also has its own network stack (e1000 driver, ARP/IPv4/UDP/DHCP/DNS/TCP,
+a from-scratch TLS 1.3 client and HTTP/1.1), so the 2B chat model can
+**search the web** and read pages to answer questions.
+
+```
+> Who is the CEO of OpenAI?
+⏺ Searching the web: OpenAI CEO
+  ⎿ 4 results from wikipedia in 1.4 s
+    [1] Sam Altman · en.wikipedia.org
+    [2] OpenAI · en.wikipedia.org
+⏺ Sam Altman is the CEO of OpenAI.
+```
+
 ```
 ╭────────────────────────────────────────────────────────────────╮
 │ ✻ Welcome to UniBit                                            │
@@ -31,7 +44,9 @@ make iso-2b          # ISO with the 2B GGUF packed as a GRUB module2
 ```
 
 The run targets use `-accel kvm -cpu host` when `/dev/kvm` is usable and fall
-back to `-accel tcg,thread=multi -cpu max` otherwise. `-smp` defaults to
+back to `-accel tcg,thread=multi -cpu max` otherwise. They attach an e1000 NIC
+on QEMU user networking (`NIC="-nic user,model=e1000"`; `NIC="-nic none"`
+boots without one). `-smp` defaults to
 `nproc`. To try the exact feature set of an Ivy Bridge laptop, use
 `make run CPU=IvyBridge` (SSSE3 + AVX1, no AVX2/FMA).
 
@@ -51,11 +66,60 @@ back to `-accel tcg,thread=multi -cpu max` otherwise. `-smp` defaults to
 | `/bench` | one forward pass at each SIMD level (scalar / SSE2 / SSSE3(+AVX) / AVX2) |
 | `/temp f` `/topk n` `/topp f` `/rep f` `/max n` | sampler settings |
 | `/simd scalar\|sse2\|ssse3\|avx2` | switch kernel tier at runtime |
+| `/web on\|off` | let the chat model call the web search tool (on by default when the network is up) |
+| `/search q` | web search: DuckDuckGo HTML results, Wikipedia search API as fallback |
+| `/fetch url` | download an http/https page and show it as plain text |
+| `/get url` | raw GET: status, size, SHA-256, TLS suite, time |
+| `/net` `/ping host` | network configuration and counters, ICMP echo |
 | `/halt` `/reboot` | power off (QEMU exits) or reset |
 
 Ctrl-C (serial or PS/2) interrupts generation. Backspace and Ctrl-U edit the line.
-Kernel command line (`APPEND="..."` or the GRUB entry): `ctx=1024 temp=0.7
-topk=40 topp=0.9 rep=1.1 max=256 seed=1 simd=ssse3 smp=4 tcg=0|1`.
+Kernel command line (`APPEND="..."` or the GRUB entry): `ctx=2048 temp=0.7
+topk=40 topp=0.9 rep=1.1 max=256 seed=1 simd=ssse3 smp=4 tcg=0|1`, and for
+the network `net=0`, `web=0`, `ip=10.0.2.15/24 gw=10.0.2.2 dns=10.0.2.3`
+(static instead of DHCP) and `netloss=N` (drop ~1/N frames, for testing).
+
+## Web tool
+
+With the 2B chat model and a network, the agent loads a short system prompt
+(once; `/clear` keeps it in the KV cache) that tells the model it may answer
+with a single line `SEARCH: <query>`. The agent holds back output while it
+could still be that tag, runs the search, feeds the top three results back as a
+`Tool:` turn and lets the model answer from them (at most two searches per
+question). A URL in your message is fetched and its text handed to the model
+the same way, so `summarize https://example.com` works.
+
+* search: DuckDuckGo's HTML endpoint, falling back to Wikipedia's search API
+  (with plain-text intro extracts) when DuckDuckGo refuses or rate-limits;
+  weather questions go to wttr.in
+* fetch: Wikipedia articles through the extracts API; other pages reduced to
+  text (scripts, styles, navigation dropped; `<main>`/`<article>` preferred)
+* each tool round costs a prefill of roughly 250 tokens, about 20 s for the 2B
+  model at ~11 tok/s; Ctrl-C interrupts searches and prefills cleanly
+
+**Security:** TLS 1.3 gives encryption and integrity, but the kernel has no CA
+store and does **not** validate certificates, so an active man-in-the-middle
+could impersonate a site. Don't send anything secret through it.
+
+## Network stack
+
+| layer | implementation |
+|---|---|
+| NIC | `drivers/e1000.c`: Intel 82540EM/82545EM/82574L (QEMU `e1000`, `e1000e`), legacy descriptors, polled |
+| L2/L3 | Ethernet II, ARP with a 16-entry cache, IPv4 (DF set, no fragment reassembly), ICMP echo |
+| UDP | DHCP client (DISCOVER/OFFER/REQUEST/ACK), DNS A-record resolver with a TTL cache |
+| TCP | client only: MSS option, 64 KiB receive window with out-of-order reassembly, go-back-N retransmission with exponential backoff, FIN/RST, RST for stray segments |
+| TLS | `net/tls.c`: TLS 1.3, X25519, ChaCha20-Poly1305 or AES-128-GCM, SNI + ALPN, KeyUpdate; `net/crypto.c` has SHA-256/HMAC/HKDF, X25519, ChaCha20-Poly1305, AES-128-GCM, checked against RFC vectors at boot |
+| HTTP | `net/http.c`: HTTP/1.1 GET/POST, Content-Length / chunked / close-delimited bodies, redirects with dot-segment resolution |
+
+Key material comes from RDRAND (when present) and TSC jitter, mixed with SHA-256.
+Everything runs polled on the boot CPU; there are no interrupts. TLS, HTTP and
+the web tool are written against `net/netapi.h`, which `scripts/host/net_host.c`
+also implements with Linux sockets, so `make web-host` builds the same code as a
+Linux tool (`build/web_host search "..."`, `fetch URL`, `get URL`, `selftest`).
+`make net-test` boots the kernel against local HTTP and TLS 1.3 servers and
+checks status codes and the SHA-256 of every body; `make net-test LOSS=20`
+repeats it while the guest drops about 1 in 20 frames each way.
 
 ## Models
 
@@ -108,7 +172,12 @@ kernel/
   lib.c kfmt.c         memcpy/memset/..., printf, expf/exp/log/pow/sincos, RNG
   model_blob.S         .incbin of the embedded GGUF
 drivers/               vga.c (0xB8000, status bar, HW cursor, UTF-8->CP437),
-                       serial.c (16550 @ 0x3F8), keyboard.c (i8042, set 1)
+                       serial.c (16550 @ 0x3F8), keyboard.c (i8042, set 1),
+                       pci.c (config space), e1000.c (NIC)
+net/
+  stack.c              ARP, IPv4, ICMP, UDP, DHCP, DNS, TCP + netapi.h glue
+  crypto.c tls.c       SHA-256/HKDF, X25519, ChaCha20-Poly1305, AES-GCM; TLS 1.3
+  http.c web.c         HTTP/1.1 client; search, fetch, HTML/JSON -> text
 nn/
   bitnet.c             forward pass, KV cache, int8 LM head, sampler
   tokenizer.c          byte-level BPE (GPT-2/LLaMA-3), LLaMA-3 pre-tokenizer
@@ -116,7 +185,8 @@ nn/
   ops.c                SIMD dispatch, scalar reference kernels, boot self-test
 scripts/               bpe.py, train_tiny.py, export_gguf.py, gguf_inspect.py,
                        fetch_2b.sh, qemu_chat_test.py, qemu_vga_test.py,
-                       host/host_main.c (same engine as a Linux binary)
+                       qemu_net_test.py, host/host_main.c (same engine as a
+                       Linux binary), host/web_host.c (same net code)
 ```
 
 ### The ternary matmul (I2_S)
@@ -153,7 +223,9 @@ lack AVX2. At boot, every tier is checked against the scalar C reference.
 ## Verification
 
 ```sh
-make check                                     # host harness: SIMD self-test + generation
+make check                                     # host harness: crypto + SIMD self-tests, generation
+make net-test                                  # network stack vs local HTTP / TLS 1.3 servers
+make net-test LOSS=20                          # same, dropping ~5% of frames
 python3 scripts/qemu_chat_test.py -- "Once upon a time" "/stats" "/clear" "Tom had a ball"
 python3 scripts/qemu_chat_test.py --cpu IvyBridge -- "The cat sat"     # SSSE3+AVX path
 python3 scripts/qemu_chat_test.py --cpu qemu64 -- "The cat sat"        # SSE2 path, 2 MiB pages

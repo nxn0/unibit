@@ -37,7 +37,8 @@ LDFLAGS := -nostdlib -static -no-pie -T linker.ld -z max-page-size=0x1000 \
 C_SRCS := kernel/kmain.c kernel/agent.c kernel/console.c kernel/lib.c kernel/kfmt.c \
           kernel/mem.c kernel/multiboot.c kernel/kplat.c \
           arch/x86_64/cpu.c arch/x86_64/idt.c arch/x86_64/smp.c \
-          drivers/serial.c drivers/vga.c drivers/keyboard.c \
+          drivers/serial.c drivers/vga.c drivers/keyboard.c drivers/pci.c drivers/e1000.c \
+          net/crypto.c net/tls.c net/http.c net/web.c net/stack.c net/calc.c \
           nn/bitnet.c nn/tokenizer.c nn/gguf.c nn/ops.c
 S_SRCS := boot/boot.S arch/x86_64/isr.S arch/x86_64/simd.S arch/x86_64/trampoline.S \
           kernel/model_blob.S
@@ -57,11 +58,12 @@ endif
 SMP     ?= $(shell nproc)
 MEM     ?= 1G
 APPEND  ?=
+NIC     ?= -nic user,model=e1000
 QEMU    := qemu-system-x86_64 -machine pc $(ACCEL) -smp $(SMP) -m $(MEM) -no-reboot \
-           -device isa-debug-exit,iobase=0xf4,iosize=0x04
+           -device isa-debug-exit,iobase=0xf4,iosize=0x04 $(NIC)
 
 .PHONY: all run run-nographic iso run-iso run-2b iso-2b run-iso-2b host model \
-        fetch-2b train clean distclean check
+        fetch-2b train clean distclean check web-host net-test
 
 all: $(BUILD)/unibit.elf $(BUILD)/unibit32.elf
 
@@ -137,8 +139,20 @@ $(BUILD)/bitnet_host: scripts/host/host_main.c nn/*.c nn/*.h kernel/kfmt.c arch/
 	$(HOSTCC) -O2 -g -std=gnu11 -Wall -DUNIBIT_HOSTED -I. -o $@ scripts/host/host_main.c nn/bitnet.c \
 		nn/tokenizer.c nn/gguf.c nn/ops.c kernel/kfmt.c arch/x86_64/simd.S -lpthread
 
-check: host all
+# TLS / HTTP / web tool on Linux sockets (same net/ code as the kernel)
+NET_SRCS := net/crypto.c net/tls.c net/http.c net/web.c
+web-host: $(BUILD)/web_host
+$(BUILD)/web_host: scripts/host/web_host.c scripts/host/net_host.c $(NET_SRCS) net/*.h kernel/kfmt.c | $(BUILD)
+	$(HOSTCC) -O2 -g -std=gnu11 -Wall -Wextra -DUNIBIT_HOSTED -I. -o $@ scripts/host/web_host.c \
+		scripts/host/net_host.c $(NET_SRCS) kernel/kfmt.c
+
+check: host web-host all
+	$(BUILD)/web_host selftest
 	$(BUILD)/bitnet_host $(EMBED) --selftest -n 40 -t 0
+
+# boots the kernel against local HTTP + TLS 1.3 servers (LOSS=N drops ~1/N frames)
+net-test: all
+	$(PYTHON) scripts/qemu_net_test.py $(if $(LOSS),--loss $(LOSS))
 
 # ---- models ----------------------------------------------------------------
 model:
