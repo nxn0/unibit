@@ -63,7 +63,7 @@ QEMU    := qemu-system-x86_64 -machine pc $(ACCEL) -smp $(SMP) -m $(MEM) -no-reb
            -device isa-debug-exit,iobase=0xf4,iosize=0x04 $(NIC)
 
 .PHONY: all run run-nographic iso run-iso run-2b iso-2b run-iso-2b host model \
-        fetch-2b train clean distclean check web-host net-test
+        fetch-2b train clean distclean check web-host net-test usb
 
 all: $(BUILD)/unibit.elf $(BUILD)/unibit32.elf
 
@@ -110,6 +110,17 @@ $(BUILD)/unibit-2b.iso: $(BUILD)/unibit.elf boot/grub-2b.cfg $(MODEL2B)
 	cp boot/grub-2b.cfg $(BUILD)/iso2b/boot/grub/grub.cfg
 	ln -f $(MODEL2B) $(BUILD)/iso2b/boot/model.gguf 2>/dev/null || cp $(MODEL2B) $(BUILD)/iso2b/boot/model.gguf
 	grub-mkrescue -o $@ $(BUILD)/iso2b 2>/dev/null
+
+# copy-onto-a-stick layout: nothing is formatted or erased. Copy the contents
+# of build/usb/ to the root of any FAT32 USB stick and boot it in UEFI mode.
+usb: $(BUILD)/unibit.elf boot/grub-usb.cfg $(MODEL2B)
+	rm -rf $(BUILD)/usb && mkdir -p $(BUILD)/usb/EFI/BOOT $(BUILD)/usb/unibit
+	grub-mkstandalone -O x86_64-efi -o $(BUILD)/usb/EFI/BOOT/BOOTX64.EFI \
+	    --modules="part_gpt part_msdos fat search search_fs_file multiboot2 efi_gop all_video" \
+	    "boot/grub/grub.cfg=boot/grub-usb.cfg"
+	cp $(BUILD)/unibit.elf $(BUILD)/usb/unibit/unibit.elf
+	ln -f $(MODEL2B) $(BUILD)/usb/unibit/model.gguf 2>/dev/null || cp $(MODEL2B) $(BUILD)/usb/unibit/model.gguf
+	@echo "copy everything in $(BUILD)/usb/ to the root of a FAT32 USB stick (existing files stay)"
 
 iso: $(BUILD)/unibit.iso
 iso-2b: $(BUILD)/unibit-2b.iso
