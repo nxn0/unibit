@@ -6,9 +6,11 @@ image written in C11 and x86_64 assembly. It runs the full BitNet forward pass
 (`bitnet.cpp` rewritten as dependency-free C) with hand-written
 AVX2 / SSSE3 / SSE2 integer kernels for the ternary I2_S matmuls, on every core.
 
-It also has its own network stack (e1000 driver, ARP/IPv4/UDP/DHCP/DNS/TCP,
-a from-scratch TLS 1.3 client and HTTP/1.1), so the 2B chat model can
-**search the web** and read pages to answer questions.
+It also has its own network stack (Ethernet drivers for Intel, Atheros and
+Realtek NICs, **USB tethering from a phone** over its own xHCI host
+controller driver, ARP/IPv4/UDP/DHCP/DNS/TCP, a from-scratch TLS 1.3 client
+and HTTP/1.1), so the 2B chat model can **search the web** and read pages to
+answer questions. It boots on real PCs from a USB stick, BIOS or UEFI.
 
 ```
 > Who is the CEO of OpenAI?
@@ -57,6 +59,43 @@ boots without one). `-smp` defaults to
 > On the i5-3210M (2C/4T, KVM) the tiny model runs at ~1800–2000 tok/s and the
 > 2B model at ~10–12 tok/s.
 
+### Booting real hardware
+
+`make iso-2b` builds `build/unibit-2b.iso` (GRUB + kernel + the 2B model,
+~1.2 GB). It is a hybrid image, so write it to a USB stick and boot from it:
+
+```sh
+make iso-2b
+sudo dd if=build/unibit-2b.iso of=/dev/sdX bs=4M conv=fsync status=progress   # sdX = the stick!
+```
+
+* **Firmware**: BIOS or UEFI both work. On UEFI, turn **Secure Boot off** (the
+  GRUB image is unsigned). Under UEFI there's no VGA text mode, so the kernel
+  draws its own text on the GOP framebuffer (8x16 font, write-combined).
+* **RAM**: the 2B model needs about 2 GB (1.2 GB of weights plus the KV cache).
+* **Keyboard**: a laptop's built-in (PS/2) keyboard and USB keyboards both work.
+  The kernel takes the USB controller from the firmware, so it has its own HID
+  driver.
+* **Network**, whichever works first (`/net` shows them all, `*` = in use):
+  * **Ethernet cable**: Intel e1000/e1000e (8254x, 82571-82574, 82583),
+    Qualcomm Atheros AR8161/AR8162/AR8171/AR8172 and Killer E2200/E2400/E2500
+    (`alx`), Realtek RTL8111/8168/8101/8169 (`r8169`). DHCP runs at boot.
+  * **USB tethering from a phone**: plug the phone into a USB port and turn on
+    *USB tethering* (Android: Settings > Network > Hotspot & tethering). RNDIS,
+    CDC-NCM and CDC-ECM are supported. iPhones use Apple's own protocol and
+    are not supported yet.
+  * Wi-Fi is not supported: every Wi-Fi chip needs vendor firmware plus an
+    802.11/WPA2 stack.
+  * A cable or phone added after boot is picked up on the next web request, or
+    with `/dhcp`. If the link drops, the stack switches to another interface
+    that has one.
+* If the machine's NIC isn't supported, `/net` lists the PCI network
+  controllers it found (vendor:device). `usb=0` on the kernel command line
+  leaves the USB controller to the firmware. `usbdebug=1` traces USB
+  enumeration.
+* Intel 7/8/9-series chipsets: the kernel routes the USB 2 ports from EHCI to
+  xHCI itself. If the BIOS has a "USB 3.0 mode" option, use Auto or Enabled.
+
 ### Terminal commands
 
 | command | effect |
@@ -71,6 +110,8 @@ boots without one). `-smp` defaults to
 | `/fetch url` | download an http/https page and show it as plain text |
 | `/get url` | raw GET: status, size, SHA-256, TLS suite, time |
 | `/net` `/ping host` | network configuration and counters, ICMP echo |
+| `/dhcp` | redo link detection + DHCP (cable plugged in or phone tethering turned on after boot) |
+| `/usb` | xHCI controller and the devices on its ports |
 | `/halt` `/reboot` | power off (QEMU exits) or reset |
 
 Ctrl-C (serial or PS/2) interrupts generation. Backspace and Ctrl-U edit the line.
@@ -105,7 +146,8 @@ could impersonate a site. Don't send anything secret through it.
 
 | layer | implementation |
 |---|---|
-| NIC | `drivers/e1000.c`: Intel 82540EM/82545EM/82574L (QEMU `e1000`, `e1000e`), legacy descriptors, polled |
+| NIC | `drivers/nic.c` keeps every interface it finds and uses the first one with a link. Drivers, all polled: `e1000.c` Intel 8254x/8257x/82583 (QEMU `e1000`, `e1000e`); `alx.c` Atheros AR816x/AR817x, Killer E2x00 (the Linux `alx` bring-up: PCIe/PHY/MAC reset, MDIO, TPD/RFD/RRD rings); `rtl8169.c` Realtek RTL8111/8168/8101/8169 (C+ descriptor rings); `usbnet.c` USB tethering |
+| USB | `drivers/xhci.c`: xHCI host controller with no interrupts: firmware hand-off, EHCI->xHCI port routing on Intel PCHs, command/event/transfer rings, Address Device, control/bulk/interrupt transfers, stall recovery, hot-plug (a phone re-enumerates when tethering is switched on). `usbnet.c`: RNDIS, CDC-NCM (NTB16) and CDC-ECM. `usbkbd.c`: HID boot keyboard |
 | L2/L3 | Ethernet II, ARP with a 16-entry cache, IPv4 (DF set, no fragment reassembly), ICMP echo |
 | UDP | DHCP client (DISCOVER/OFFER/REQUEST/ACK), DNS A-record resolver with a TTL cache |
 | TCP | client only: MSS option, 64 KiB receive window with out-of-order reassembly, go-back-N retransmission with exponential backoff, FIN/RST, RST for stray segments |
@@ -163,6 +205,8 @@ arch/x86_64/
   smp.c                LAPIC INIT-SIPI-SIPI, hlt + IPI idle, parallel_for
   cpu.c idt.c isr.S    CPUID, TSC calibration (PIT ch2), PIC mask, IDT with
                        crash reports instead of triple faults
+  paging.c             device memory types (UC for registers, WC for the
+                       framebuffer via PAT), maps 64-bit BARs above the boot map
 kernel/
   kmain.c              bring-up sequence
   multiboot.c          MB1/MB2 memory map, modules, command line
@@ -171,9 +215,12 @@ kernel/
   agent.c              User -> Agent loop, chat template, streaming, telemetry
   lib.c kfmt.c         memcpy/memset/..., printf, expf/exp/log/pow/sincos, RNG
   model_blob.S         .incbin of the embedded GGUF
-drivers/               vga.c (0xB8000, status bar, HW cursor, UTF-8->CP437),
+drivers/               vga.c (VGA text at 0xB8000 or a UEFI/VBE framebuffer with
+                       font8x16.c; status bar, cursor, UTF-8->CP437),
                        serial.c (16550 @ 0x3F8), keyboard.c (i8042, set 1),
-                       pci.c (config space), e1000.c (NIC)
+                       pci.c (config space, capabilities, power), nic.c,
+                       e1000.c alx.c rtl8169.c (Ethernet), xhci.c (USB host),
+                       usbnet.c (RNDIS/NCM/ECM tethering), usbkbd.c (HID)
 net/
   stack.c              ARP, IPv4, ICMP, UDP, DHCP, DNS, TCP + netapi.h glue
   crypto.c tls.c       SHA-256/HKDF, X25519, ChaCha20-Poly1305, AES-GCM; TLS 1.3
@@ -226,6 +273,8 @@ lack AVX2. At boot, every tier is checked against the scalar C reference.
 make check                                     # host harness: crypto + SIMD self-tests, generation
 make net-test                                  # network stack vs local HTTP / TLS 1.3 servers
 make net-test LOSS=20                          # same, dropping ~5% of frames
+python3 scripts/qemu_net_test.py --usb rndis   # same over USB tethering (QEMU usb-net on xHCI)
+python3 scripts/qemu_net_test.py --usb ecm
 python3 scripts/qemu_chat_test.py -- "Once upon a time" "/stats" "/clear" "Tom had a ball"
 python3 scripts/qemu_chat_test.py --cpu IvyBridge -- "The cat sat"     # SSSE3+AVX path
 python3 scripts/qemu_chat_test.py --cpu qemu64 -- "The cat sat"        # SSE2 path, 2 MiB pages

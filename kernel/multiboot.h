@@ -23,6 +23,9 @@ typedef struct {
     uint64_t info_start, info_end;
 } boot_info_t;
 
+/* finds the multiboot2 framebuffer tag (before anything else is set up) */
+int boot_find_framebuffer(uint32_t magic, uint64_t info, void *vga_fb /* vga_fb_t* */);
+
 /* parses the info block, feeds the memory map into mem_add_free()/reserve() */
 int boot_parse(uint32_t magic, uint64_t info, boot_info_t *out);
 

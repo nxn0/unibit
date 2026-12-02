@@ -19,15 +19,58 @@ static const char g_map_shift[128] = {
 
 static int g_shift, g_ctrl, g_caps, g_ext;
 
+static int wait_write(void)
+{
+    for (int i = 0; i < 100000; i++)
+        if (!(inb(0x64) & 2))
+            return 0;
+    return -1;
+}
+
+static int wait_read(void)
+{
+    for (int i = 0; i < 100000; i++)
+        if (inb(0x64) & 1)
+            return 0;
+    return -1;
+}
+
 void kbd_init(void)
 {
+    usbkbd_register();
+    if (inb(0x64) == 0xFF)      /* no i8042 (legacy-free machine) */
+        return;
     /* flush any pending bytes from the controller */
+    for (int i = 0; i < 64 && (inb(0x64) & 1); i++)
+        (void)inb(0x60);
+    /* UEFI firmware may hand over the controller with the keyboard port
+     * disabled or scancode translation off: enable both (set 2 -> set 1),
+     * interrupts stay off since we poll */
+    if (wait_write())
+        return;
+    outb(0x64, 0x20);           /* read configuration byte */
+    if (wait_read())
+        return;
+    uint8_t cfg = inb(0x60);
+    cfg = (uint8_t)((cfg | 0x40) & ~0x10 & ~0x01);
+    if (wait_write())
+        return;
+    outb(0x64, 0x60);
+    if (wait_write())
+        return;
+    outb(0x60, cfg);
+    if (wait_write())
+        return;
+    outb(0x64, 0xAE);           /* enable keyboard interface */
     for (int i = 0; i < 64 && (inb(0x64) & 1); i++)
         (void)inb(0x60);
 }
 
 int kbd_getc(void)
 {
+    int u = usbkbd_getc();
+    if (u >= 0)
+        return u;
     uint8_t st = inb(0x64);
     if (!(st & 0x01))
         return -1;

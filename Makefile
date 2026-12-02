@@ -36,8 +36,8 @@ LDFLAGS := -nostdlib -static -no-pie -T linker.ld -z max-page-size=0x1000 \
 
 C_SRCS := kernel/kmain.c kernel/agent.c kernel/console.c kernel/lib.c kernel/kfmt.c \
           kernel/mem.c kernel/multiboot.c kernel/kplat.c \
-          arch/x86_64/cpu.c arch/x86_64/idt.c arch/x86_64/smp.c \
-          drivers/serial.c drivers/vga.c drivers/keyboard.c drivers/pci.c drivers/e1000.c \
+          arch/x86_64/cpu.c arch/x86_64/idt.c arch/x86_64/smp.c arch/x86_64/paging.c \
+          drivers/serial.c drivers/vga.c drivers/font8x16.c drivers/keyboard.c drivers/pci.c drivers/nic.c drivers/e1000.c drivers/alx.c drivers/rtl8169.c drivers/xhci.c drivers/usbnet.c drivers/usbkbd.c \
           net/crypto.c net/tls.c net/http.c net/web.c net/stack.c net/calc.c \
           nn/bitnet.c nn/tokenizer.c nn/gguf.c nn/ops.c
 S_SRCS := boot/boot.S arch/x86_64/isr.S arch/x86_64/simd.S arch/x86_64/trampoline.S \

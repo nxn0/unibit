@@ -10,6 +10,8 @@
 #include "../net/stack.h"
 #include "../net/netapi.h"
 #include "../net/crypto.h"
+#include "../drivers/vga.h"
+#include "../drivers/nic.h"
 
 extern char __kernel_start[], __kernel_end[];
 extern uint64_t boot_mapped_bytes, boot_huge_1g;
@@ -49,6 +51,10 @@ static void ok(const char *what)
 
 void kmain(uint32_t magic, uint32_t info)
 {
+    /* UEFI has no VGA text mode: GRUB hands over a GOP framebuffer instead */
+    vga_fb_t fb;
+    if (!boot_find_framebuffer(magic, info, &fb))
+        vga_use_framebuffer(&fb);
     con_init();
     pic_disable();
     idt_init();
@@ -69,6 +75,8 @@ void kmain(uint32_t magic, uint32_t info)
     ok("");
     kprintf("multiboot%d  loader: %s  cmdline: '%s'\n", g_boot.protocol,
             g_boot.loader ? g_boot.loader : "?", g_boot.cmdline ? g_boot.cmdline : "");
+    ok("");
+    kprintf("display: %s\n", vga_describe());
     ok("");
     kprintf("long mode, identity map %lu GiB with %s pages, RAM %lu MiB, free %lu MiB\n",
             boot_mapped_bytes >> 30, boot_huge_1g ? "1 GiB" : "2 MiB",
@@ -102,8 +110,15 @@ void kmain(uint32_t magic, uint32_t info)
                 gws, cfail ? "" : ", TLS 1.3 crypto self-test OK");
     } else {
         con_set_color(g_net.nic ? COL_WARN : COL_DIM);
-        kprintf("  - network: %s\n", g_net.nic ? "NIC found but no DHCP answer (ip=a.b.c.d/24 gw= dns=)"
-                                                : "no supported NIC, web tools disabled");
+        if (!g_net.nic) {
+            kprintf("  - network: no supported NIC, web tools disabled (/net lists what's there)\n");
+        } else if (!nic_link_up()) {
+            kprintf("  - network: %s, no link (cable unplugged?) - retried on first use\n",
+                    g_net.nic_desc);
+        } else {
+            kprintf("  - network: %s, no DHCP answer - retried on first use\n"
+                    "    (or boot with ip=a.b.c.d/24 gw=a.b.c.d dns=a.b.c.d)\n", g_net.nic_desc);
+        }
         con_set_color(COL_TEXT);
         (void)nrc;
     }

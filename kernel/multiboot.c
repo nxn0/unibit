@@ -3,6 +3,7 @@
 #include "multiboot.h"
 #include "mem.h"
 #include "lib.h"
+#include "../drivers/vga.h"
 
 static uint32_t rd32(uint64_t a) { return *(volatile uint32_t *)a; }
 static uint64_t rd64(uint64_t a) { return *(volatile uint64_t *)a; }
@@ -90,6 +91,43 @@ static int parse_mb2(uint64_t info, boot_info_t *bi)
         p += (size + 7) & ~7u;
     }
     return 0;
+}
+
+int boot_find_framebuffer(uint32_t magic, uint64_t info, void *out)
+{
+    vga_fb_t *fb = out;
+    if (magic != MB2_BOOT_MAGIC)
+        return -1;
+    uint32_t total = rd32(info);
+    for (uint64_t p = info + 8; p + 8 <= info + total;) {
+        uint32_t type = rd32(p), size = rd32(p + 4);
+        if (type == 0 || size < 8)
+            break;
+        if (type == 8 && size >= 31) {
+            const uint8_t *b = (const uint8_t *)p;
+            memset(fb, 0, sizeof(*fb));
+            fb->addr = rd64(p + 8);
+            fb->pitch = rd32(p + 16);
+            fb->width = rd32(p + 20);
+            fb->height = rd32(p + 24);
+            fb->bpp = b[28];
+            fb->type = b[29];
+            if (fb->type == 1) {
+                /* GRUB's layout: u16 reserved, then the RGB field info at +32 */
+                if (size < 38)
+                    return -1;
+                fb->red_pos = b[32];
+                fb->red_size = b[33];
+                fb->green_pos = b[34];
+                fb->green_size = b[35];
+                fb->blue_pos = b[36];
+                fb->blue_size = b[37];
+            }
+            return 0;
+        }
+        p += (size + 7) & ~7u;
+    }
+    return -1;
 }
 
 int boot_parse(uint32_t magic, uint64_t info, boot_info_t *bi)

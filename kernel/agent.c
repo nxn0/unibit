@@ -22,6 +22,7 @@
 #include "../net/tls.h"
 #include "../net/crypto.h"
 #include "../net/calc.h"
+#include "../drivers/usb.h"
 
 #define LINE_MAX_LEN 1024
 
@@ -127,6 +128,7 @@ static void help(void)
             "  /search <q>     web search (DuckDuckGo, Wikipedia fallback)\n"
             "  /fetch <url>    download a page and show its text (http/https)\n"
             "  /net  /ping <host>   network status, ICMP echo\n"
+            "  /dhcp  /usb     redo link + DHCP (cable/phone added), USB devices\n"
             "  /reboot /halt   reset or power off the machine\n",
             (double)g_s.temperature, g_s.top_k, (double)g_s.top_p, (double)g_s.rep_penalty,
             g_max_new, g_ops.name, g_web ? "on" : "off");
@@ -881,6 +883,23 @@ static int command(const char *c)
     } else if (!strcmp(c, "/net")) {
         con_set_color(COL_DIM);
         net_info();
+        con_set_color(COL_TEXT);
+    } else if (!strcmp(c, "/usb")) {
+        con_set_color(COL_DIM);
+        usb_poll();
+        usb_info();
+        con_set_color(COL_TEXT);
+    } else if (!strcmp(c, "/dhcp")) {
+        /* cable plugged in / phone tethering turned on after boot */
+        con_set_color(COL_DIM);
+        g_net.up = 0;
+        int rc = net_retry(8000);
+        char ip[16];
+        ip_to_str(g_net.ip, ip);
+        if (rc)
+            kprintf("  no address: %s\n", net_strerror(rc));
+        else
+            kprintf("  %s: %s\n", g_net.nic_desc, ip);
         con_set_color(COL_TEXT);
     } else if (!strncmp(c, "/ping ", 6)) {
         con_set_color(COL_DIM);

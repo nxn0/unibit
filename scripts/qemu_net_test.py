@@ -9,7 +9,7 @@ then boots the kernel, issues /get commands over COM1 and checks status codes,
 sizes and SHA-256 of every body.  Run with --loss N to drop ~1/N frames in
 the guest NIC path (exercises TCP retransmission / recovery).
 
-  scripts/qemu_net_test.py [--loss 0] [--internet]
+  scripts/qemu_net_test.py [--loss 0] [--internet] [--usb ecm|rndis]
 """
 import argparse
 import hashlib
@@ -121,6 +121,8 @@ def main():
     ap.add_argument("--internet", action="store_true", help="also fetch real HTTPS sites")
     ap.add_argument("--kernel", default=os.path.join(ROOT, "build/unibit32.elf"))
     ap.add_argument("--timeout", type=float, default=900)
+    ap.add_argument("--usb", choices=["ecm", "rndis"],
+                    help="no PCI NIC: network over QEMU's usb-net on an xHCI controller")
     a = ap.parse_args()
 
     tmp = tempfile.mkdtemp(prefix="unibit-net-")
@@ -175,8 +177,14 @@ def main():
     cmds = [c for c, _, _ in cases] + [f"/fetch {H}/page.html", "/net"]
 
     append = f"netloss={a.loss}" if a.loss else ""
+    extra = []
+    if a.usb:
+        append += f" usbnet={a.usb}"
+        extra = ["--nic", "none"] + [f"--qemu-arg={x}" for x in
+                 ["-device", "qemu-xhci,id=xhci", "-netdev", "user,id=u0",
+                  "-device", "usb-net,netdev=u0,bus=xhci.0"]]
     cmd = [sys.executable, os.path.join(HERE, "qemu_chat_test.py"), "--kernel", a.kernel, "--smp", "2",
-           "--timeout", str(a.timeout), "--append", append, "--", *cmds]
+           "--timeout", str(a.timeout), "--append", append.strip(), *extra, "--", *cmds]
     t0 = time.time()
     out = subprocess.run(cmd, capture_output=True, text=True, errors="replace").stdout
     dt = time.time() - t0

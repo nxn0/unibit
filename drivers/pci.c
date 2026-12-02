@@ -67,3 +67,73 @@ uint64_t pci_bar_mem(const pci_dev_t *d, int i)
         base |= (uint64_t)d->bar[i + 1] << 32;
     return base;
 }
+
+uint16_t pci_read16(const pci_dev_t *d, uint8_t off)
+{
+    return (uint16_t)(pci_read32(d, off & 0xFC) >> ((off & 2) * 8));
+}
+
+void pci_write16(const pci_dev_t *d, uint8_t off, uint16_t v)
+{
+    uint32_t w = pci_read32(d, off & 0xFC);
+    int sh = (off & 2) * 8;
+    w = (w & ~(0xFFFFu << sh)) | ((uint32_t)v << sh);
+    pci_write32(d, off & 0xFC, w);
+}
+
+int pci_find_cap(const pci_dev_t *d, uint8_t id)
+{
+    if (!(pci_read16(d, 0x06) & 0x10))     /* status: capability list */
+        return 0;
+    uint8_t p = (uint8_t)(pci_read32(d, 0x34) & 0xFC);
+    for (int guard = 0; p && guard < 48; guard++) {
+        uint32_t h = pci_read32(d, p);
+        if ((h & 0xFF) == id)
+            return p;
+        p = (uint8_t)((h >> 8) & 0xFC);
+    }
+    return 0;
+}
+
+static void spin_ms(int ms)
+{
+    uint64_t end = rdtsc() + g_tsc_hz / 1000 * (uint64_t)ms;
+    while (rdtsc() < end)
+        cpu_relax();
+}
+
+void pci_enable(const pci_dev_t *d)
+{
+    /* firmware may have left the function in D3hot */
+    int pm = pci_find_cap(d, 0x01);
+    if (pm) {
+        uint16_t csr = pci_read16(d, (uint8_t)(pm + 4));
+        if (csr & 3) {
+            pci_write16(d, (uint8_t)(pm + 4), (uint16_t)(csr & ~3));
+            spin_ms(10);        /* D3hot -> D0 recovery time */
+        }
+    }
+    /* memory + I/O decode, bus mastering */
+    uint16_t cmd = pci_read16(d, 0x04);
+    pci_write16(d, 0x04, (uint16_t)(cmd | 0x0007));
+}
+
+void pci_scan(void (*cb)(const pci_dev_t *d, uint32_t class_rev, void *ctx), void *ctx)
+{
+    for (int bus = 0; bus < 256; bus++)
+        for (int dev = 0; dev < 32; dev++) {
+            if ((cfg_read((uint8_t)bus, (uint8_t)dev, 0, 0) & 0xFFFF) == 0xFFFF)
+                continue;
+            int nfn = (cfg_read((uint8_t)bus, (uint8_t)dev, 0, 0x0C) >> 16) & 0x80 ? 8 : 1;
+            for (int fn = 0; fn < nfn; fn++) {
+                uint32_t id = cfg_read((uint8_t)bus, (uint8_t)dev, (uint8_t)fn, 0);
+                if ((id & 0xFFFF) == 0xFFFF)
+                    continue;
+                pci_dev_t d = { (uint8_t)bus, (uint8_t)dev, (uint8_t)fn, (uint16_t)id,
+                                (uint16_t)(id >> 16), { 0 } };
+                for (int i = 0; i < 6; i++)
+                    d.bar[i] = pci_read32(&d, (uint8_t)(0x10 + 4 * i));
+                cb(&d, pci_read32(&d, 0x08), ctx);
+            }
+        }
+}

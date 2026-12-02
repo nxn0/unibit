@@ -1,10 +1,11 @@
 /* drivers/e1000.c - Intel 8254x / 82574 gigabit NIC with legacy descriptors,
  * polled (no interrupts).  The kernel identity-maps all RAM, so descriptor and
  * buffer virtual addresses are their DMA (physical) addresses. */
-#include "e1000.h"
+#include "nic.h"
 #include "pci.h"
 #include "../kernel/lib.h"
 #include "../arch/x86_64/cpu.h"
+#include "../arch/x86_64/paging.h"
 
 #define REG_CTRL 0x0000
 #define REG_STATUS 0x0008
@@ -59,10 +60,9 @@ static tx_desc_t g_tx[NTX] __attribute__((aligned(128)));
 static uint8_t g_rxbuf[NRX][BUFSZ] __attribute__((aligned(16)));
 static uint8_t g_txbuf[NTX][BUFSZ] __attribute__((aligned(16)));
 static unsigned g_rx_cur, g_tx_cur;
-nic_stats_t g_nic_stats;
 
-static inline uint32_t rd(uint32_t r) { return *(volatile uint32_t *)(g_mmio + r); }
-static inline void wr(uint32_t r, uint32_t v) { *(volatile uint32_t *)(g_mmio + r) = v; }
+static inline uint32_t rd(uint32_t r) { __asm__ volatile("" ::: "memory"); return *(volatile uint32_t *)(g_mmio + r); }
+static inline void wr(uint32_t r, uint32_t v) { __asm__ volatile("" ::: "memory"); *(volatile uint32_t *)(g_mmio + r) = v; }
 
 static void delay_us(uint64_t us)
 {
@@ -71,7 +71,7 @@ static void delay_us(uint64_t us)
         cpu_relax();
 }
 
-int e1000_init(uint8_t mac[6], char *desc, size_t desc_cap)
+static int e1000_init(uint8_t mac[6], char *desc, size_t desc_cap)
 {
     static const uint16_t ids[] = {
         0x100E,   /* 82540EM (QEMU default "e1000") */
@@ -80,6 +80,12 @@ int e1000_init(uint8_t mac[6], char *desc, size_t desc_cap)
         0x1026,   /* 82545GM */
         0x10D3,   /* 82574L ("e1000e") */
         0x107C,   /* 82541PI */
+        0x105E,   /* 82571EB */
+        0x107D,   /* 82572EI copper */
+        0x10B9,   /* 82572EI */
+        0x108C,   /* 82573E */
+        0x109A,   /* 82573L */
+        0x150C,   /* 82583V */
         0,
     };
     pci_dev_t d;
@@ -88,8 +94,11 @@ int e1000_init(uint8_t mac[6], char *desc, size_t desc_cap)
     uint64_t base = pci_bar_mem(&d, 0);
     if (!base)
         return -1;
+    pci_enable(&d);
     /* memory space + bus mastering, legacy INTx disabled (we poll) */
     pci_write32(&d, 0x04, (pci_read32(&d, 0x04) & 0xFFFF0000u) | 0x0406);
+    if (page_set_type(base, 0x20000, MEM_UC))
+        return -1;
     g_mmio = (volatile uint8_t *)(uintptr_t)base;
 
     wr(REG_IMC, 0xFFFFFFFF);
@@ -142,9 +151,9 @@ int e1000_init(uint8_t mac[6], char *desc, size_t desc_cap)
     return 0;
 }
 
-int e1000_link_up(void) { return g_mmio && (rd(REG_STATUS) & 2); }
+static int e1000_link_up(void) { return g_mmio && (rd(REG_STATUS) & 2); }
 
-int e1000_send(const void *frame, size_t len)
+static int e1000_send(const void *frame, size_t len)
 {
     if (!g_mmio || len > BUFSZ)
         return -1;
@@ -170,12 +179,10 @@ int e1000_send(const void *frame, size_t len)
     __asm__ volatile("sfence" ::: "memory");
     g_tx_cur = (g_tx_cur + 1) % NTX;
     wr(REG_TDT, g_tx_cur);
-    g_nic_stats.tx_frames++;
-    g_nic_stats.tx_bytes += len;
     return 0;
 }
 
-size_t e1000_recv(void *buf, size_t cap)
+static size_t e1000_recv(void *buf, size_t cap)
 {
     if (!g_mmio)
         return 0;
@@ -195,10 +202,9 @@ size_t e1000_recv(void *buf, size_t cap)
         g_rx_cur = (g_rx_cur + 1) % NRX;
         __asm__ volatile("sfence" ::: "memory");
         wr(REG_RDT, done);
-        if (ok) {
-            g_nic_stats.rx_frames++;
-            g_nic_stats.rx_bytes += len;
+        if (ok)
             return len;
-        }
     }
 }
+
+const nic_driver_t nic_e1000 = { "e1000", e1000_init, e1000_link_up, e1000_send, e1000_recv, 0 };

@@ -10,7 +10,8 @@
 #include "stack.h"
 #include "netapi.h"
 #include "crypto.h"
-#include "../drivers/e1000.h"
+#include "../drivers/nic.h"
+#include "../drivers/usb.h"
 #include "../kernel/lib.h"
 #include "../kernel/console.h"
 #include "../arch/x86_64/cpu.h"
@@ -184,7 +185,7 @@ static int eth_send(const uint8_t dst[6], uint16_t type, size_t payload_len)
     memcpy(g_tx, dst, 6);
     memcpy(g_tx + 6, g_net.mac, 6);
     wr16(g_tx + 12, type);
-    return e1000_send(g_tx, 14 + payload_len);
+    return nic_send(g_tx, 14 + payload_len);
 }
 
 /* ---------------------------------------------------------------- ARP */
@@ -748,7 +749,7 @@ void net_poll(void)
         return;
     size_t n;
     int budget = 256;
-    while (budget-- && (n = e1000_recv(g_rxf, sizeof(g_rxf))) >= 14) {
+    while (budget-- && (n = nic_recv(g_rxf, sizeof(g_rxf))) >= 14) {
         uint16_t type = rd16(g_rxf + 12);
         if (lose())
             continue;
@@ -1031,7 +1032,7 @@ void netp_log(const char *fmt, ...)
 
 int netp_connect(const char *host, uint16_t port, int timeout_ms, net_conn **out)
 {
-    if (!g_net.up)
+    if ((!g_net.up || !nic_link_up()) && net_retry(6000))
         return NET_ERR_DOWN;
     uint64_t deadline = netp_ms() + (uint64_t)timeout_ms;
     uint32_t ip;
@@ -1160,6 +1161,8 @@ void netp_close(net_conn *c)
 /* ------------------------------------------------------------ public */
 int net_ping(const char *host, int count)
 {
+    if (!g_net.up)
+        net_retry(6000);
     uint32_t ip;
     int rc = dns_resolve(host, &ip, 5000);
     char ips[16];
@@ -1202,14 +1205,19 @@ void net_info(void)
 {
     char a[16], m[16], g[16], d[16];
     if (!g_net.nic) {
-        kprintf("  network: no supported NIC (QEMU: -nic user,model=e1000)\n");
+        kprintf("  network: no supported NIC. Supported: Intel e1000/e1000e (8254x, 8257x),\n"
+                "  Atheros AR816x/AR817x, Realtek RTL8111/8168/8101. Found:\n");
+        nic_list_pci();
+        usb_info();
         return;
     }
     ip_to_str(g_net.ip, a);
     ip_to_str(g_net.mask, m);
     ip_to_str(g_net.gw, g);
     ip_to_str(g_net.dns, d);
-    kprintf("  nic      %s, link %s\n", g_net.nic_desc, e1000_link_up() ? "up" : "down");
+    kprintf("  interfaces (* = in use):\n");
+    nic_list();
+    usb_info();
     kprintf("  mac      %02x:%02x:%02x:%02x:%02x:%02x\n", g_net.mac[0], g_net.mac[1], g_net.mac[2],
             g_net.mac[3], g_net.mac[4], g_net.mac[5]);
     kprintf("  ipv4     %s/%s  gw %s  dns %s  (%s)\n", a, m, g, d,
@@ -1228,7 +1236,7 @@ int net_init(void)
         return NET_ERR_DOWN;
     if (kcmdline_get("netloss", opt, sizeof(opt)))
         g_loss = (uint32_t)k_atol(opt);
-    if (e1000_init(g_net.mac, g_net.nic_desc, sizeof(g_net.nic_desc)))
+    if (nic_init(g_net.mac, g_net.nic_desc, sizeof(g_net.nic_desc)))
         return NET_ERR_DOWN;
     g_net.nic = 1;
     /* mix the MAC in so two VMs never share a key stream */
@@ -1238,9 +1246,10 @@ int net_init(void)
     sha256_update(&c, g_net.mac, 6);
     sha256_final(&c, g_pool);
 
-    uint64_t until = netp_ms() + 2000;
-    while (!e1000_link_up() && netp_ms() < until)
-        cpu_relax();
+    /* a real PHY needs 2-4 s to autonegotiate; QEMU's is instant */
+    uint64_t until = netp_ms() + 6000;
+    while (!nic_link_up() && netp_ms() < until)
+        net_poll();
 
     if (kcmdline_get("ip", opt, sizeof(opt)) && parse_ip(opt, &g_net.ip)) {
         const char *sl = opt;
@@ -1255,10 +1264,36 @@ int net_init(void)
         g_net.up = 1;
         return 0;
     }
-    if (dhcp_run(6000))
+    if (!nic_link_up())
+        return NET_ERR_DOWN;    /* no cable: net_retry() tries again on first use */
+    return net_retry(8000);
+}
+
+int net_retry(int timeout_ms)
+{
+    if (!g_net.nic)
+        return NET_ERR_DOWN;
+    /* the interface we were using lost its link (cable pulled, phone
+     * unplugged): start over on whichever interface has one */
+    if (g_net.up && !nic_link_up())
+        g_net.up = 0;
+    if (g_net.up)
+        return 0;
+    if (nic_select(g_net.mac, g_net.nic_desc, sizeof(g_net.nic_desc)))
+        memset(g_arp, 0, sizeof(g_arp));
+    if (!nic_link_up()) {
+        /* give a just-plugged cable a moment to negotiate */
+        uint64_t until = netp_ms() + 3000;
+        while (!nic_link_up() && netp_ms() < until)
+            net_poll();
+        if (!nic_link_up())
+            return NET_ERR_DOWN;
+    }
+    if (dhcp_run(timeout_ms))
         return NET_ERR_TIMEOUT;
     g_net.dhcp = 1;
     g_net.up = 1;
+    char opt[48];
     if (kcmdline_get("dns", opt, sizeof(opt)))
         parse_ip(opt, &g_net.dns);
     return 0;

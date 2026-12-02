@@ -37,6 +37,16 @@ mb2_header:
         .short 6
         .short 0
         .long 8
+        /* framebuffer tag (optional): any mode. GRUB keeps VGA text mode on
+         * BIOS when grub.cfg says gfxpayload=text; on UEFI there is no text
+         * mode, so this is how we get a screen at all. */
+        .align 8
+        .short 5
+        .short 1                                /* optional */
+        .long 20
+        .long 0                                 /* width: no preference */
+        .long 0                                 /* height */
+        .long 32                                /* depth */
         /* end tag */
         .align 8
         .short 0

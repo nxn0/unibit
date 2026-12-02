@@ -17,6 +17,8 @@ typedef struct {
 extern netcfg_t g_net;
 
 int  net_init(void);        /* probe NIC, DHCP (or ip=/gw=/dns= from the cmdline) */
+/* not up yet (cable plugged in late, DHCP lost): try link + DHCP again */
+int  net_retry(int timeout_ms);
 void net_poll(void);        /* drain the NIC and run TCP timers */
 void net_info(void);        /* print configuration and counters */
 int  net_ping(const char *host, int count);
