@@ -1,0 +1,229 @@
+.venv/bin/python -I scripts/train_tiny.py --out models/tiny_ft --lr 1e-3 --warm 100 \
+    --steps 3000 --prompt "Once upon a time" --prompt "To survive in the wild" --prompt "Photosynthesis is" --prompt "def fib(n):" \
+    --init models/tiny/ckpt.npz
+[train] fine-tuning from models/tiny/ckpt.npz (step 2500)
+[train] step     0 loss 5.557 ema 5.557 lr 1.00e-05 gn 2.32 2s
+[train] step    20 loss 4.575 ema 5.442 lr 2.10e-04 gn 1.17 36s
+[train] step    40 loss 4.351 ema 5.147 lr 4.10e-04 gn 1.00 71s
+[train] step    60 loss 4.111 ema 4.854 lr 6.10e-04 gn 0.82 102s
+[train] step    80 loss 3.993 ema 4.634 lr 8.10e-04 gn 1.37 133s
+[train] step   100 loss 3.796 ema 4.478 lr 1.00e-03 gn 0.98 163s
+[train] step   120 loss 3.995 ema 4.297 lr 1.00e-03 gn 0.80 197s
+[train] step   140 loss 4.246 ema 4.186 lr 1.00e-03 gn 0.86 231s
+[train] step   160 loss 4.122 ema 4.105 lr 9.99e-04 gn 0.81 261s
+[train] step   180 loss 3.751 ema 4.026 lr 9.98e-04 gn 1.26 292s
+[train] ckpt step 200 val 3.676
+[sample] "Once upon a time, there was a little boy named Tim. Tim loved to play with his toy car. He would run and jump all day long.\nOne day, Tim's toy car went to the park. He saw a big tree. Tim wanted to play with the toy car. He ran to the toy car"
+[sample] 'To survive in the wilderness, and these area, and these areas, and these areas, and these are the best of theselves, and these are the best of theselves, and these are the best of theselves, and the'
+[sample] 'Photosynthesis is a very important thing to be avious to do. He is a very important thing to be action of the indials. He is a very important thing to be action of the indials, and these are the best of thesel'
+[sample] 'def fib(n):\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n'
+[train] step   200 loss 3.735 ema 3.984 lr 9.97e-04 gn 0.82 337s
+[train] step   220 loss 4.097 ema 3.926 lr 9.96e-04 gn 0.77 367s
+[train] step   240 loss 3.596 ema 3.873 lr 9.95e-04 gn 0.77 397s
+[train] step   260 loss 3.930 ema 3.862 lr 9.93e-04 gn 0.83 429s
+[train] step   280 loss 3.911 ema 3.812 lr 9.91e-04 gn 0.96 460s
+[train] step   300 loss 3.644 ema 3.801 lr 9.89e-04 gn 0.92 491s
+[train] step   320 loss 3.700 ema 3.796 lr 9.87e-04 gn 0.73 522s
+[train] step   340 loss 3.683 ema 3.767 lr 9.85e-04 gn 0.89 553s
+[train] step   360 loss 3.702 ema 3.735 lr 9.82e-04 gn 0.80 584s
+[train] step   380 loss 3.809 ema 3.717 lr 9.79e-04 gn 0.77 615s
+[train] ckpt step 400 val 3.593
+[sample] 'Once upon a time, there was a little girl named Lily. She loved to play with her ball and make her friends happy. One day, Lily found a big, red ball in her friend, a little girl named Lily. Lily was very happy.\nLily wanted to play with her ball. She ran to her friend'
+[sample] 'To survive in the wilderness of the distance of the distance of the distance of the distance. The distance of the distance of the distance of the distance of the distance of the distance of the distance of the'
+[sample] 'Photosynthesis is a very important thing. It is a very important thing to do it. It is a very important thing to do it.\n\nPython solution:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n'
+[sample] 'def fib(n):                                                            '
+[train] step   400 loss 4.024 ema 3.705 lr 9.76e-04 gn 0.84 655s
+[train] step   420 loss 3.800 ema 3.684 lr 9.73e-04 gn 0.79 685s
+[train] step   440 loss 3.640 ema 3.655 lr 9.70e-04 gn 0.79 715s
+[train] step   460 loss 3.563 ema 3.630 lr 9.66e-04 gn 0.83 746s
+[train] step   480 loss 3.820 ema 3.629 lr 9.62e-04 gn 0.81 776s
+[train] step   500 loss 3.559 ema 3.631 lr 9.58e-04 gn 0.78 806s
+[train] step   520 loss 3.453 ema 3.611 lr 9.54e-04 gn 0.81 837s
+[train] step   540 loss 3.670 ema 3.599 lr 9.50e-04 gn 0.97 866s
+[train] step   560 loss 3.538 ema 3.590 lr 9.45e-04 gn 0.82 897s
+[train] step   580 loss 3.673 ema 3.581 lr 9.41e-04 gn 0.86 927s
+[train] ckpt step 600 val 3.460
+[sample] 'Once upon a time, there was a little girl named Lily. She had a big, red ball. She loved to play with her ball. One day, she saw a big tree. It was a big, red ball. She wanted to play with it.\nLily went to the park with her friends. They saw'
+[sample] 'To survive in the wilderness, and the United the United States, and the Using, and the United States, and the Using, and the Using, and the Using, and'
+[sample] 'Photosynthesis is a multiple in the United Stophy\n\nPython solution:\n\n\nPython solution:\n\n\nPython solution:\n\n\nPython so'
+[sample] 'def fib(n):\n\nThe Nefinity of the Nefinity, and the Nef..................................'
+[train] step   600 loss 3.638 ema 3.579 lr 9.36e-04 gn 0.79 967s
+[train] step   620 loss 3.723 ema 3.581 lr 9.30e-04 gn 0.82 997s
+[train] step   640 loss 3.518 ema 3.549 lr 9.25e-04 gn 0.80 1027s
+[train] step   660 loss 3.932 ema 3.547 lr 9.20e-04 gn 0.83 1057s
+[train] step   680 loss 3.519 ema 3.561 lr 9.14e-04 gn 0.83 1087s
+[train] step   700 loss 3.354 ema 3.546 lr 9.08e-04 gn 0.77 1117s
+[train] step   720 loss 3.594 ema 3.535 lr 9.02e-04 gn 0.76 1147s
+[train] step   740 loss 3.413 ema 3.521 lr 8.96e-04 gn 0.79 1177s
+[train] step   760 loss 3.697 ema 3.504 lr 8.90e-04 gn 0.83 1208s
+[train] step   780 loss 3.433 ema 3.488 lr 8.83e-04 gn 0.75 1238s
+[train] ckpt step 800 val 3.424
+[sample] 'Once upon a time, there was a little girl named Lily. She loved to play with her toys and make things. One day, she saw a big box. It was very big and shiny. Lily wanted to play with her toys.\nLily said, "Hi, Lily! Do you want to play with me?"'
+[sample] 'To survive in the wilderness\n\nThere are two of these areas of the summerals. The United String is the first United String is the same United States. The United'
+[sample] 'Photosynthesis is a millarian, and addition. It is a million of a million. It is a million of a million. It is a million. It is a Note. It is a Note.'
+[sample] 'def fib(n):\n\nAn old = 1, 1]\n\nAn = 1: 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2'
+[train] step   800 loss 3.885 ema 3.492 lr 8.77e-04 gn 0.82 1278s
+[train] step   820 loss 3.325 ema 3.485 lr 8.70e-04 gn 0.87 1308s
+[train] step   840 loss 3.811 ema 3.476 lr 8.63e-04 gn 0.80 1338s
+[train] step   860 loss 3.640 ema 3.476 lr 8.56e-04 gn 0.82 1368s
+[train] step   880 loss 3.076 ema 3.475 lr 8.49e-04 gn 0.73 1398s
+[train] step   900 loss 3.398 ema 3.468 lr 8.41e-04 gn 0.78 1428s
+[train] step   920 loss 3.349 ema 3.459 lr 8.34e-04 gn 0.88 1458s
+[train] step   940 loss 3.649 ema 3.474 lr 8.26e-04 gn 0.84 1488s
+[train] step   960 loss 3.535 ema 3.455 lr 8.18e-04 gn 0.82 1517s
+[train] step   980 loss 3.376 ema 3.451 lr 8.11e-04 gn 0.88 1547s
+[train] ckpt step 1000 val 3.392
+[sample] 'Once upon a time, there was a little girl named Lily. She loved to play with her toys. One day, she saw a big box in her room. It was a big, red ball. It was red and blue. Lily wanted to play with her toys.\nLily said, "Let\'s play a game'
+[sample] 'To survive in the wilderness, the NARAARERERERERERERERERERERERERERERERERERERERERERERERER'
+[sample] 'Photosynthesis is a program that is a program that is a program that is a program that is a program that is a program that is a program that is a program that is a progr'
+[sample] 'def fib(n):\n\n\t\t\tname_____________________________________________________'
+[train] step  1000 loss 3.450 ema 3.418 lr 8.03e-04 gn 0.81 1586s
+[train] step  1020 loss 3.432 ema 3.414 lr 7.94e-04 gn 0.88 1616s
+[train] step  1040 loss 3.711 ema 3.405 lr 7.86e-04 gn 1.01 1646s
+[train] step  1060 loss 2.957 ema 3.383 lr 7.78e-04 gn 0.83 1676s
+[train] step  1080 loss 3.316 ema 3.356 lr 7.69e-04 gn 1.01 1706s
+[train] step  1100 loss 3.478 ema 3.370 lr 7.61e-04 gn 0.76 1736s
+[train] step  1120 loss 3.311 ema 3.373 lr 7.52e-04 gn 0.97 1766s
+[train] step  1140 loss 3.258 ema 3.384 lr 7.43e-04 gn 0.85 1796s
+[train] step  1160 loss 3.596 ema 3.394 lr 7.35e-04 gn 0.82 1827s
+[train] step  1180 loss 3.372 ema 3.382 lr 7.26e-04 gn 0.83 1857s
+[train] ckpt step 1200 val 3.370
+[sample] "Once upon a time, there was a little girl named Lucy. She had a big, red ball. She loved to play with her friends. One day, she found a big, red ball in her room. Lucy was very happy.\nLucy's friend, Tom, saw the ball. He wanted to play with it"
+[sample] 'To survive in the wilderness, and the None was a menuous, and the None was a menuous, and the None was a menuous, and the None was a menuous, and the None was a m'
+[sample] 'Photosynthesis is a process that a variables of a process. It is a process that is a variables of a variables. It is a variable for the variable in the Unicod'
+[sample] 'def fib(n):                                                            '
+[train] step  1200 loss 3.090 ema 3.377 lr 7.17e-04 gn 0.81 1897s
+[train] step  1220 loss 3.559 ema 3.369 lr 7.07e-04 gn 1.04 1927s
+[train] step  1240 loss 3.355 ema 3.355 lr 6.98e-04 gn 0.79 1957s
+[train] step  1260 loss 3.077 ema 3.351 lr 6.89e-04 gn 0.78 1987s
+[train] step  1280 loss 3.218 ema 3.345 lr 6.80e-04 gn 0.92 2017s
+[train] step  1300 loss 3.272 ema 3.344 lr 6.70e-04 gn 0.82 2047s
+[train] step  1320 loss 3.188 ema 3.339 lr 6.61e-04 gn 0.80 2077s
+[train] step  1340 loss 3.350 ema 3.333 lr 6.51e-04 gn 0.77 2107s
+[train] step  1360 loss 3.536 ema 3.354 lr 6.42e-04 gn 0.85 2137s
+[train] step  1380 loss 3.476 ema 3.354 lr 6.32e-04 gn 0.80 2168s
+[train] ckpt step 1400 val 3.304
+[sample] 'Once upon a time, there was a little girl named Lily. She had a big, red ball. She loved to play with her friends. One day, Lily saw a big, red ball. The ball was very big and shiny. The ball was very big and shiny. Lily wanted to play with the ball.\n'
+[sample] 'To survive in the wilderness\n\nThere are available of the North America, the North America, the North America, the North America, and the '
+[sample] 'Photosynthesis is a (modules), and the version of the North America (moda, the North America, the North America, the Nort'
+[sample] 'def fib(n):                                                            '
+[train] step  1400 loss 3.162 ema 3.339 lr 6.23e-04 gn 0.80 2208s
+[train] step  1420 loss 3.404 ema 3.327 lr 6.13e-04 gn 0.81 2238s
+[train] step  1440 loss 3.302 ema 3.306 lr 6.03e-04 gn 0.84 2268s
+[train] step  1460 loss 3.261 ema 3.300 lr 5.94e-04 gn 0.80 2299s
+[train] step  1480 loss 3.099 ema 3.295 lr 5.84e-04 gn 0.78 2329s
+[train] step  1500 loss 3.378 ema 3.301 lr 5.74e-04 gn 0.83 2358s
+[train] step  1520 loss 3.344 ema 3.319 lr 5.65e-04 gn 0.86 2388s
+[train] step  1540 loss 3.559 ema 3.308 lr 5.55e-04 gn 0.83 2419s
+[train] step  1560 loss 3.263 ema 3.297 lr 5.45e-04 gn 0.75 2449s
+[train] step  1580 loss 3.291 ema 3.283 lr 5.35e-04 gn 0.84 2479s
+[train] ckpt step 1600 val 3.247
+[sample] 'Once upon a time, there was a little girl named Lily. She had a toy car. She loved to play with her toy car. One day, she saw a big box in the park. It was a big box. Lily wanted to help her. She put the box in the box.\nLily went to her'
+[sample] 'To survive in the wilderness, and the terminal surface of these area, and the terminal terms of these area, and the terminal terms of these areas, and the term'
+[sample] 'Photosynthesis is a motorient cell. It is a motory of the cells of the cells. It is a maintain that is a maintain that is a maintain that is a maintain that is a maint'
+[sample] 'def fib(n):\n__name__name__name__name__name__name__name__name__name__name__name__name__name__name__n'
+[train] step  1600 loss 3.199 ema 3.252 lr 5.26e-04 gn 0.94 2519s
+[train] step  1620 loss 3.355 ema 3.252 lr 5.16e-04 gn 0.80 2549s
+[train] step  1640 loss 3.235 ema 3.258 lr 5.06e-04 gn 0.81 2579s
+[train] step  1660 loss 2.902 ema 3.259 lr 4.97e-04 gn 0.90 2609s
+[train] step  1680 loss 3.164 ema 3.253 lr 4.87e-04 gn 0.82 2639s
+[train] step  1700 loss 3.243 ema 3.264 lr 4.77e-04 gn 0.77 2669s
+[train] step  1720 loss 3.345 ema 3.256 lr 4.68e-04 gn 0.82 2699s
+[train] step  1740 loss 3.450 ema 3.262 lr 4.58e-04 gn 0.87 2729s
+[train] step  1760 loss 2.828 ema 3.258 lr 4.49e-04 gn 0.91 2759s
+[train] step  1780 loss 3.398 ema 3.252 lr 4.39e-04 gn 0.90 2789s
+[train] ckpt step 1800 val 3.248
+[sample] 'Once upon a time, there was a little boy named Tim. Tim loved to play with his ball. One day, he saw a big tree. He wanted to play with it. Tim wanted to play with the ball.\nTim went to the park and saw a big tree. He wanted to play with it. He'
+[sample] 'To survive in the wilderness, and the entrance of the entrance of the entrance of the entrance of the entrance of the entrance of the entrance of the entrance of the entrance of the'
+[sample] 'Photosynthesis is a simult of the versional (blamba), the versional (blamba), the versional (blamba), the version of the ver'
+[sample] 'def fib(n):                                                            '
+[train] step  1800 loss 3.501 ema 3.252 lr 4.30e-04 gn 0.93 2829s
+[train] step  1820 loss 3.230 ema 3.249 lr 4.20e-04 gn 0.86 2859s
+[train] step  1840 loss 3.093 ema 3.249 lr 4.11e-04 gn 0.83 2889s
+[train] step  1860 loss 3.509 ema 3.261 lr 4.02e-04 gn 0.79 2919s
+[train] step  1880 loss 3.008 ema 3.230 lr 3.93e-04 gn 0.86 2949s
+[train] step  1900 loss 3.189 ema 3.211 lr 3.83e-04 gn 0.87 2979s
+[train] step  1920 loss 3.063 ema 3.230 lr 3.74e-04 gn 0.80 3009s
+[train] step  1940 loss 3.366 ema 3.205 lr 3.65e-04 gn 0.80 3039s
+[train] step  1960 loss 3.036 ema 3.199 lr 3.57e-04 gn 0.86 3069s
+[train] step  1980 loss 3.177 ema 3.193 lr 3.48e-04 gn 0.83 3099s
+[train] ckpt step 2000 val 3.227
+[sample] 'Once upon a time, there was a little girl named Lily. She loved to play with her toys. One day, she saw a big box in the park. She wanted to play with it, but she was too big for. She asked her mom, "Can I play with the toys?" Her mom said,'
+[sample] 'To survive in the wilderness, and the other, and these were the most common of these century, and these century, and these century, and these century, and these century, and these'
+[sample] 'Photosynthesis is a motion of (int), and these are the same of (in 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,'
+[sample] 'def fib(n):\n\n__________________________________________________________'
+[train] step  2000 loss 3.421 ema 3.187 lr 3.39e-04 gn 0.81 3139s
+[train] step  2020 loss 3.355 ema 3.194 lr 3.31e-04 gn 0.83 3168s
+[train] step  2040 loss 3.227 ema 3.208 lr 3.22e-04 gn 0.84 3198s
+[train] step  2060 loss 3.329 ema 3.217 lr 3.14e-04 gn 0.84 3228s
+[train] step  2080 loss 3.471 ema 3.224 lr 3.06e-04 gn 0.84 3259s
+[train] step  2100 loss 2.989 ema 3.206 lr 2.97e-04 gn 0.82 3289s
+[train] step  2120 loss 3.320 ema 3.224 lr 2.89e-04 gn 0.86 3319s
+[train] step  2140 loss 3.140 ema 3.193 lr 2.82e-04 gn 0.80 3348s
+[train] step  2160 loss 3.191 ema 3.174 lr 2.74e-04 gn 0.90 3379s
+[train] step  2180 loss 3.298 ema 3.178 lr 2.66e-04 gn 0.89 3408s
+[train] ckpt step 2200 val 3.209
+[sample] 'Once upon a time, there was a little girl named Lily. She had a big, red ball. She loved to play with her toys and make her happy. One day, she saw a big box in the park. She wanted to play with it.\nLily asked her mom, "Can I play with the ball'
+[sample] 'To survive in the wilderness, the terms of the entrance of the entrance of the entrance of the entrance of the entirely of the entirely of the entirely the entirely of the ent'
+[sample] 'Photosynthesis is a similar to be used in the 19th century. It is a similar to the United States.\n\nPython solution:\n\ndef (n):\n   '
+[sample] 'def fib(n):\n\nclass (numbers):\nclass = (numbers)\nclass = (numbers)\nclass = (numbers)\nclass = ('
+[train] step  2200 loss 3.148 ema 3.183 lr 2.59e-04 gn 1.03 3447s
+[train] step  2220 loss 3.246 ema 3.179 lr 2.51e-04 gn 0.83 3477s
+[train] step  2240 loss 3.135 ema 3.183 lr 2.44e-04 gn 0.83 3507s
+[train] step  2260 loss 3.056 ema 3.165 lr 2.37e-04 gn 0.85 3537s
+[train] step  2280 loss 3.259 ema 3.171 lr 2.30e-04 gn 0.83 3567s
+[train] step  2300 loss 3.313 ema 3.176 lr 2.23e-04 gn 0.83 3597s
+[train] step  2320 loss 3.408 ema 3.195 lr 2.17e-04 gn 0.86 3627s
+[train] step  2340 loss 3.173 ema 3.181 lr 2.10e-04 gn 0.86 3657s
+[train] step  2360 loss 3.169 ema 3.183 lr 2.04e-04 gn 0.86 3687s
+[train] step  2380 loss 3.079 ema 3.155 lr 1.98e-04 gn 0.80 3717s
+[train] ckpt step 2400 val 3.184
+[sample] 'Once upon a time, there was a little girl named Lily. She had a big, red ball. She loved to play with her friends. One day, she saw a big, red ball. It was a big, red ball. Lily wanted to play with it.\nLily went to the ball and said, "'
+[sample] 'To survive in the wilderness of the entirely, the maintain, and the entirely, and the indeed of the index of the index of the index of the index of the index of the index.'
+[sample] 'Photosynthesis is a similarity of these areas. It is a simple of these areas, and the simple is the simple of these areas. These are the most commonly the simple of the'
+[sample] "def fib(n):\n\n___name___ = '__main__':\n                                     "
+[train] step  2400 loss 3.381 ema 3.162 lr 1.92e-04 gn 0.81 3756s
+[train] step  2420 loss 2.982 ema 3.141 lr 1.86e-04 gn 0.88 3786s
+[train] step  2440 loss 2.781 ema 3.145 lr 1.80e-04 gn 0.90 3816s
+[train] step  2460 loss 2.993 ema 3.129 lr 1.75e-04 gn 0.84 3846s
+[train] step  2480 loss 3.166 ema 3.133 lr 1.70e-04 gn 0.83 3876s
+[train] step  2500 loss 3.295 ema 3.141 lr 1.64e-04 gn 0.93 3906s
+[train] step  2520 loss 3.184 ema 3.154 lr 1.59e-04 gn 0.84 3936s
+[train] step  2540 loss 2.930 ema 3.138 lr 1.55e-04 gn 0.79 3966s
+[train] step  2560 loss 3.201 ema 3.163 lr 1.50e-04 gn 0.86 3996s
+[train] step  2580 loss 2.904 ema 3.142 lr 1.46e-04 gn 0.81 4026s
+[train] ckpt step 2600 val 3.170
+[sample] 'Once upon a time, there was a little girl named Lily. She loved to play with her toys. One day, she saw a big box in the box. She was very happy.\nLily wanted to play with her toys. She asked her mom, "Can I play with the toys?" Her mom said, "'
+[sample] 'To survive in the wilderness, these were the most commonly, and the men were the most commonly, and the men were the most commonly, and the men were of these men, and the men were the most commonly'
+[sample] 'Photosynthesis is a very large number of numbers. It is a number of numbers. It is a number of numbers.\n\nPython solution:\n\ndef numbers():\n   '
+[sample] 'def fib(n): (note):\n (note that the current of the current of the current, the current current is the current of the current current, and the'
+[train] step  2600 loss 2.852 ema 3.140 lr 1.42e-04 gn 0.82 4065s
+[train] step  2620 loss 3.191 ema 3.126 lr 1.38e-04 gn 0.86 4095s
+[train] step  2640 loss 2.766 ema 3.128 lr 1.34e-04 gn 0.86 4125s
+[train] step  2660 loss 3.064 ema 3.137 lr 1.30e-04 gn 0.80 4155s
+[train] step  2680 loss 3.035 ema 3.131 lr 1.27e-04 gn 0.78 4185s
+[train] step  2700 loss 3.025 ema 3.134 lr 1.24e-04 gn 0.82 4215s
+[train] step  2720 loss 2.893 ema 3.153 lr 1.21e-04 gn 0.86 4245s
+[train] step  2740 loss 2.944 ema 3.157 lr 1.18e-04 gn 0.79 4275s
+[train] step  2760 loss 3.023 ema 3.146 lr 1.15e-04 gn 0.82 4305s
+[train] step  2780 loss 3.069 ema 3.131 lr 1.13e-04 gn 1.03 4335s
+[train] ckpt step 2800 val 3.166
+[sample] 'Once upon a time, there was a little girl named Lily. She had a big, red ball. She loved to play with her ball and make it look like it. One day, she saw a big, red ball. She wanted to play with it.\nLily asked her friend, Tom, "Can I play'
+[sample] 'To survive in the wilderness, and the middle of the current of the current, and the current of the current current, and the current current, and the current curre'
+[sample] 'Photosynthesis is a motory of these areas. It is a motory of these areas, and the motors of these areas, and the motors of these areas. These are the most commonly used to be'
+[sample] 'def fib(n):\n\nclass, c, c, c, c, c, c, c, c, c, c, c, c, c, c, c, c, c, c, c, c, c, c, c, c, c, c, and c'
+[train] step  2800 loss 2.970 ema 3.119 lr 1.11e-04 gn 0.89 4374s
+[train] step  2820 loss 3.272 ema 3.128 lr 1.09e-04 gn 0.86 4404s
+[train] step  2840 loss 3.120 ema 3.134 lr 1.07e-04 gn 0.85 4434s
+[train] step  2860 loss 3.265 ema 3.145 lr 1.05e-04 gn 0.93 4464s
+[train] step  2880 loss 3.115 ema 3.136 lr 1.04e-04 gn 0.82 4495s
+[train] step  2900 loss 2.806 ema 3.118 lr 1.03e-04 gn 0.86 4525s
+[train] step  2920 loss 3.032 ema 3.108 lr 1.02e-04 gn 0.83 4555s
+[train] step  2940 loss 3.279 ema 3.103 lr 1.01e-04 gn 0.83 4584s
+[train] step  2960 loss 2.963 ema 3.092 lr 1.00e-04 gn 0.88 4615s
+[train] step  2980 loss 3.320 ema 3.114 lr 1.00e-04 gn 0.90 4646s
+[train] ckpt step 3000 val 3.157
+[sample] 'Once upon a time, there was a little girl named Lily. She had a big, red ball. She loved to play with her ball and make it easy. One day, she saw a big, red ball. It was a big, red ball. The ball was very big and had a big red ball'
+[sample] 'To survive in the wilderness, the terms of the current of the current, and the terms of the current of the current of the current, and the current of the current of'
+[sample] 'Photosynthesis is a very high-like-like-like-like-like-like-like-like-like-like-like-like-like-like-like-like-like-like-like'
+[sample] 'def fib(n): (not])\n\nAn __name__ (name__ (name__ (name__ (name__ (name__ (name__ (name__ '

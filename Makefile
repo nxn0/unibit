@@ -62,13 +62,19 @@ NIC     ?= -nic user,model=e1000
 QEMU    := qemu-system-x86_64 -machine pc $(ACCEL) -smp $(SMP) -m $(MEM) -no-reboot \
            -device isa-debug-exit,iobase=0xf4,iosize=0x04 $(NIC)
 
-.PHONY: all run run-nographic iso run-iso run-2b iso-2b run-iso-2b host model \
+.PHONY: ft-data ft-train ft-model all run run-nographic iso run-iso run-2b iso-2b run-iso-2b host model \
         fetch-2b train clean distclean check web-host net-test usb
 
 all: $(BUILD)/unibit.elf $(BUILD)/unibit32.elf
 
 # ---- kernel ----------------------------------------------------------------
-$(BUILD)/embedded.gguf: $(if $(filter none,$(EMBED)),,$(EMBED)) | $(BUILD)
+# remember which model was embedded so switching EMBED= re-embeds even when the
+# old copy is newer than the new source
+$(BUILD)/embed.path: FORCE | $(BUILD)
+	@echo '$(EMBED)' | cmp -s - $@ || echo '$(EMBED)' > $@
+FORCE:
+
+$(BUILD)/embedded.gguf: $(if $(filter none,$(EMBED)),,$(EMBED)) $(BUILD)/embed.path | $(BUILD)
 ifeq ($(EMBED),none)
 	@: > $@
 else
@@ -171,6 +177,22 @@ model:
 
 train:
 	$(PYTHON) -I scripts/train_tiny.py --resume
+
+# fine-tune the tiny model on web text (wiki science/maths/survival, code, stories)
+FT_STEPS ?= 3000
+FT_PROMPTS := --prompt "Once upon a time" --prompt "To survive in the wild" \
+              --prompt "Photosynthesis is" --prompt "def fib(n):"
+ft-data:
+	$(PYTHON) -I scripts/fetch_corpus.py
+	$(PYTHON) -I scripts/prepare_ft.py
+
+ft-train:
+	$(PYTHON) -I scripts/train_tiny.py --out models/tiny_ft --lr 1e-3 --warm 100 \
+	    --steps $(FT_STEPS) $(FT_PROMPTS) \
+	    $(if $(wildcard models/tiny_ft/ckpt.npz),--resume,--init models/tiny/ckpt.npz)
+
+ft-model:
+	$(PYTHON) -I scripts/export_gguf.py models/tiny_ft/ckpt.npz models/tiny/tok.json models/tiny_ft/tiny_ft.gguf
 
 fetch-2b:
 	scripts/fetch_2b.sh $(MODEL2B)

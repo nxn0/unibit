@@ -17,6 +17,10 @@ Architecture == microsoft/BitNet-b1.58-2B-4T (llama.cpp arch "bitnet-b1.58"):
   logits = (rmsnorm(x) * output_norm) @ tok_embd^T   (tied, full precision)
 
   python3 scripts/train_tiny.py [--steps N] [--resume] [--gradcheck]
+
+Fine-tuning (start from a trained checkpoint, fresh optimizer, own output dir):
+  python3 scripts/train_tiny.py --init models/tiny/ckpt.npz \
+      --data models/tiny_ft/ids.npy --out models/tiny_ft --steps 3000 --lr 1e-3
 """
 import argparse
 import os
@@ -275,6 +279,12 @@ def main():
     ap.add_argument("--lr", type=float, default=3e-3)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--gradcheck", action="store_true")
+    ap.add_argument("--data", help="token ids .npy (default: <out>/ids.npy)")
+    ap.add_argument("--out", default=OUT, help="checkpoint directory")
+    ap.add_argument("--init", help="start from this checkpoint's weights (fine-tune)")
+    ap.add_argument("--warm", type=int, default=150)
+    ap.add_argument("--prompt", action="append",
+                    help="sample prompt at each checkpoint (repeatable)")
     args = ap.parse_args()
     if args.gradcheck:
         gradcheck()
@@ -284,12 +294,13 @@ def main():
     sys.path.insert(0, HERE)
     from bpe import Tokenizer
     tk = Tokenizer(os.path.join(OUT, "tok.json"))
-    data = np.load(os.path.join(OUT, "ids.npy")).astype(np.int64)
+    os.makedirs(args.out, exist_ok=True)
+    data = np.load(args.data or os.path.join(args.out, "ids.npy")).astype(np.int64)
     n_val = 100_000
     train, val = data[:-n_val], data[-n_val:]
     cfg = CFG
     B, T = cfg["batch"], cfg["seq"]
-    ck = os.path.join(OUT, "ckpt.npz")
+    ck = os.path.join(args.out, "ckpt.npz")
     p = init_params(cfg)
     m = {k: np.zeros_like(v) for k, v in p.items()}
     v2 = {k: np.zeros_like(v) for k, v in p.items()}
@@ -302,6 +313,11 @@ def main():
             v2[k] = z["v/" + k]
         step0 = int(z["step"])
         print(f"[train] resumed at step {step0}")
+    elif args.init:
+        z = np.load(args.init)
+        for k in p:
+            p[k] = z["p/" + k]
+        print(f"[train] fine-tuning from {args.init} (step {int(z['step'])})")
 
     stop = {"flag": False}
     signal.signal(signal.SIGTERM, lambda *a: stop.__setitem__("flag", True))
@@ -317,7 +333,7 @@ def main():
         os.replace(ck + ".tmp.npz", ck)
 
     rng = np.random.default_rng(step0 + 99)
-    warm, total = 150, args.steps
+    warm, total = args.warm, args.steps
     b1, b2 = 0.9, 0.95
     t0 = time.time()
     ema = None
@@ -354,8 +370,9 @@ def main():
                                      np.stack([val[i + 1:i + T + 1] for i in vi]),
                                      need_grad=False)
             print(f"[train] ckpt step {step + 1} val {vl:.3f}", flush=True)
-            out = sample(p, cfg, tk.eot, 60, tk.encode(b"Once upon a time"))
-            print("[sample]", repr(tk.decode(out)), flush=True)
+            for pr in args.prompt or ["Once upon a time"]:
+                out = sample(p, cfg, tk.eot, 60, tk.encode(pr.encode()))
+                print("[sample]", repr(tk.decode(out)), flush=True)
         if stop["flag"]:
             break
 

@@ -20,3 +20,7 @@ models/dl/
 models/tiny/ckpt.npz
 # tokenized corpus (scripts/bpe.py encode)
 models/tiny/ids.npy
+# fine-tune corpus + checkpoint (scripts/fetch_corpus.py, prepare_ft.py)
+models/tiny_ft/ckpt.npz
+models/tiny_ft/ids.npy
+models/tiny_ft/corpus.txt

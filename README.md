@@ -190,6 +190,35 @@ make model && make                                       # export GGUF, re-embed
 `scripts/train_tiny.py --gradcheck` checks the hand-written backward pass
 against finite differences.
 
+**Fine-tuning on web text** (stories, survival skills, science, maths, code):
+
+```sh
+.venv/bin/pip install pyarrow   # reads the Simple Wikipedia parquet dump
+make ft-data        # scripts/fetch_corpus.py + scripts/prepare_ft.py
+make ft-train       # starts from models/tiny/ckpt.npz, writes models/tiny_ft/ (re-run resumes)
+make ft-model       # models/tiny_ft/tiny_ft.gguf
+make EMBED=models/tiny_ft/tiny_ft.gguf run
+```
+
+`fetch_corpus.py` builds `models/dl/ft/corpus.txt` from openly licensed
+sources:
+* Simple English Wikipedia: topic-searched in the
+  `wikimedia/wikipedia` plain-text dump, since the API rate-limits bulk reads.
+* Hand-picked English Wikipedia and Wikivoyage survival pages: fire making,
+  water, shelter, first aid, navigation and so on.
+* Wikibooks: Outdoor Survival, First Aid and the Python books.
+* Rosetta Code: task descriptions with Python 3 solutions.
+* Project Gutenberg: Aesop, Grimm, Andersen, Robinson Crusoe, Swiss Family
+  Robinson, Call of the Wild and other public-domain stories.
+
+Text is normalised to ASCII. The Wikimedia and Rosetta text is CC BY-SA /
+GFDL. Every response is cached in `models/dl/ft/cache`, so re-runs work
+offline. `prepare_ft.py` mixes in 30% TinyStories so the model keeps its story
+skills, then tokenizes with the existing 2048-token BPE. The tokenizer and
+architecture don't change, so the fine-tuned GGUF drops straight into the
+kernel. A ~3M-parameter model picks up the style and vocabulary of this text
+much more than its facts.
+
 ## Architecture
 
 ```
@@ -231,6 +260,7 @@ nn/
   gguf.c               zero-copy GGUF v2/v3 reader
   ops.c                SIMD dispatch, scalar reference kernels, boot self-test
 scripts/               bpe.py, train_tiny.py, export_gguf.py, gguf_inspect.py,
+                       fetch_corpus.py, prepare_ft.py (fine-tune data),
                        fetch_2b.sh, qemu_chat_test.py, qemu_vga_test.py,
                        qemu_net_test.py, host/host_main.c (same engine as a
                        Linux binary), host/web_host.c (same net code)
